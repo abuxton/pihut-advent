@@ -43,3 +43,7 @@ The framework is `lib/do-nothing.sh`. It runs on macOS's built-in bash 3.2.
 | `05_temperature.py` | RP2040 internal temperature sensor (ADC 4) |
 | `06_breathe.py` | PWM fade in/out of the LED |
 | `07_bootsel_button.py` | Use the BOOTSEL button as an input |
+
+
+### references
+- https://pico.pinout.xyz/
