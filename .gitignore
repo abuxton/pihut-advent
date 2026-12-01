@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- PiHut advent ---
+# The Python template ignores lib/; ours holds the do-nothing framework
+!lib/
+# Downloaded MicroPython firmware (re-download with day01/teach.sh)
+firmware/
+*.uf2
+.DS_Store

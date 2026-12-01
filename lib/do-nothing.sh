@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+# do-nothing.sh – a tiny "do-nothing scripting" framework for learning.
+#
+# A do-nothing script lists every step of a procedure in order. Each step
+# explains itself and shows the exact command. You choose whether the script
+# runs it, or whether you type it yourself. Nothing happens unless you say so.
+#
+# A day's script sources this file, defines its steps, then calls `dn_main "$@"`.
+#
+# Step types:
+#   explain  "Title" "Text"             – read-only: just teaches something
+#   manual   "Title" "Instructions"     – something YOU do by hand (e.g. plug in USB)
+#   cmd      "Title" "Why" "command"    – a shell command you can run, skip, or copy
+#
+# Modes:
+#   --list      print the numbered step titles (the execution order) and exit
+#   --dry-run   print every step, its explanation and command; execute nothing
+#   --step      (default) walk through step by step; prompt before each command
+#   --from N    start at step N (resume after a break)
+#   --help      script-specific help: modes, keys, examples, step count
+#
+# Optional in the day script: DN_DESC="what this lesson covers" (shown in --help).
+#
+# Compatible with macOS's built-in bash 3.2.
+
+set -u
+
+DN_MODE="step"
+DN_FROM=1
+DN_N=0
+DN_TITLE="${DN_TITLE:-Do-nothing script}"
+
+if [ -t 1 ]; then
+  B=$'\033[1m'; D=$'\033[2m'; R=$'\033[0m'
+  C_STEP=$'\033[1;36m'; C_CMD=$'\033[1;33m'; C_OK=$'\033[1;32m'; C_ERR=$'\033[1;31m'; C_MAN=$'\033[1;35m'
+else
+  B=""; D=""; R=""; C_STEP=""; C_CMD=""; C_OK=""; C_ERR=""; C_MAN=""
+fi
+
+DN_NAME="$(basename "$0")"
+[ "$(basename "$(dirname "$0")")" != "." ] && DN_NAME="$(basename "$(dirname "$0")")/$DN_NAME"
+
+# One-line usage, printed for mistakes (to stderr) and at the top of --help.
+dn_usage() {
+  echo "Usage: ./$DN_NAME [--list | --dry-run | --step] [--from N] [--help]"
+}
+
+# Count the script's steps without showing anything.
+dn_count() {
+  local saved="$DN_MODE"
+  DN_MODE="count"; DN_N=0
+  dn_steps
+  DN_TOTAL=$DN_N
+  DN_MODE="$saved"; DN_N=0
+}
+
+# Full help: what this script is, how to run it, what the keys do.
+dn_help() {
+  dn_count
+  echo "${B}${DN_TITLE}${R}  (${DN_TOTAL} steps)"
+  [ -n "${DN_DESC:-}" ] && { echo; _dn_text "$DN_DESC" | sed 's/^   //'; }
+  cat <<EOF
+
+$(dn_usage)
+
+${B}Modes${R}
+  -l, --list              Print the numbered steps in execution order, then exit.
+  -n, --dry-run, --noexec Show every step's explanation and command. Runs nothing
+                          and doesn't wait for input.
+  -s, --step              (default) Walk through one step at a time. Commands run
+                          only when you press [r].
+  -f, --from N            Start at step N (1-${DN_TOTAL}). Works with --step and --dry-run.
+  -h, --help              Show this help.
+
+${B}Step kinds${R}
+  [explain]  Something to read.           Keys: Enter = continue, q = quit
+  [manual]   Something you do by hand.    Keys: Enter = done, q = quit
+  [command]  A shell command, shown first. Keys:
+               r  run it here and show the output
+               m  you type it yourself in another terminal, then press Enter
+               s  skip it
+               h  show these keys
+               q  quit (prints the --from N to resume)
+
+${B}Examples${R}
+  ./$DN_NAME --list
+  ./$DN_NAME --dry-run | less -R
+  ./$DN_NAME --from 8
+  ./$DN_NAME --dry-run --from 13
+
+Commands run with bash, so your zsh aliases don't affect them. If you type a
+command yourself with [m], your own shell's aliases apply.
+EOF
+}
+
+_dn_die() { # message
+  echo "${C_ERR}$DN_NAME: $1${R}" >&2
+  dn_usage >&2
+  echo "Try: ./$DN_NAME --help" >&2
+  exit 2
+}
+
+dn_parse() {
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -l|--list)                  DN_MODE="list" ;;
+      -n|--dry-run|--dryrun|--noexec) DN_MODE="dry" ;;
+      -s|--step)                  DN_MODE="step" ;;
+      -f|--from)
+        [ $# -ge 2 ] || _dn_die "--from needs a step number"
+        shift; DN_FROM="$1" ;;
+      --from=*)                   DN_FROM="${1#--from=}" ;;
+      -h|--help|help)             DN_MODE="help" ;;
+      *) _dn_die "unknown option '$1'" ;;
+    esac
+    shift
+  done
+  case "$DN_FROM" in ''|*[!0-9]*) _dn_die "--from must be a whole number, got '$DN_FROM'" ;; esac
+}
+
+# Returns 0 if the current step should be shown in full, 1 if it should be skipped.
+_dn_begin() { # kind title
+  DN_N=$((DN_N + 1))
+  [ "$DN_MODE" = "count" ] && return 1
+  if [ "$DN_MODE" = "list" ]; then
+    printf "%3d. %-10s %s\n" "$DN_N" "[$1]" "$2"
+    return 1
+  fi
+  [ "$DN_N" -lt "$DN_FROM" ] && return 1
+  echo
+  echo "${C_STEP}━━ Step $DN_N: $2 ${R}${D}[$1]${R}"
+  return 0
+}
+
+_dn_text() { printf "%s\n" "$1" | fold -s -w 78 | sed 's/^/   /'; }
+
+_dn_pause() { # prompt
+  [ "$DN_MODE" = "dry" ] && return 0
+  local a
+  printf "\n   %s" "$1"
+  read -r a || exit 1
+  case "$a" in q|Q) echo "   Stopped at step $DN_N. Resume with: --from $DN_N"; exit 0 ;; esac
+}
+
+explain() { # title text
+  _dn_begin "explain" "$1" || return 0
+  _dn_text "$2"
+  _dn_pause "${D}[Enter] continue  [q] quit${R} "
+}
+
+manual() { # title instructions
+  _dn_begin "manual" "$1" || return 0
+  echo "   ${C_MAN}✋ You do this by hand:${R}"
+  _dn_text "$2"
+  _dn_pause "${D}[Enter] when done  [q] quit${R} "
+}
+
+cmd() { # title why command
+  _dn_begin "command" "$1" || return 0
+  _dn_text "$2"
+  echo
+  echo "   ${C_CMD}\$ $3${R}"
+  [ "$DN_MODE" = "dry" ] && { echo "   ${D}(dry-run: not executed)${R}"; return 0; }
+
+  local a
+  while true; do
+    printf "\n   ${D}[r] run  [m] type it myself  [s] skip  [h] help  [q] quit${R} "
+    read -r a || exit 1
+    case "$a" in
+      r|R)
+        echo "   ${D}── output ──${R}"
+        if bash -c "$3"; then
+          echo "   ${D}────────────${R}"; echo "   ${C_OK}✔ done${R}"
+        else
+          local rc=$?
+          echo "   ${D}────────────${R}"; echo "   ${C_ERR}✘ exited with $rc${R}"
+          printf "   ${D}[Enter] carry on  [q] quit${R} "
+          read -r a || exit 1
+          case "$a" in q|Q) echo "   Resume with: --from $DN_N"; exit 1 ;; esac
+        fi
+        return 0 ;;
+      m|M) _dn_pause "${D}Type it in another terminal, then [Enter]  [q] quit${R} "; return 0 ;;
+      s|S) echo "   ${D}skipped${R}"; return 0 ;;
+      h|H|\?)
+        echo "   r = run the command here and show its output"
+        echo "   m = you type it yourself in another terminal; press Enter when done"
+        echo "   s = skip this step"
+        echo "   q = quit; rerun with --from $DN_N to come back here" ;;
+      q|Q) echo "   Stopped at step $DN_N. Resume with: --from $DN_N"; exit 0 ;;
+    esac
+  done
+}
+
+dn_main() { # "$@" – call after defining DN_TITLE and a dn_steps function
+  DN_TITLE="${DN_TITLE:-Do-nothing script}"
+  dn_parse "$@"
+  [ "$DN_MODE" = "help" ] && { dn_help; exit 0; }
+  dn_count
+  [ "$DN_FROM" -ge 1 ] && [ "$DN_FROM" -le "$DN_TOTAL" ] || _dn_die "--from must be between 1 and $DN_TOTAL"
+  case "$DN_MODE" in
+    list) echo "${B}$DN_TITLE – execution order${R}" ;;
+    dry)  echo "${B}$DN_TITLE – DRY RUN (nothing will be executed)${R}" ;;
+    step) echo "${B}$DN_TITLE – stepped mode${R}"
+          echo "${D}Each command waits for you. Nothing runs unless you press [r].${R}" ;;
+  esac
+  dn_steps
+  [ "$DN_MODE" = "list" ] || { echo; echo "${C_OK}🎄 All steps finished.${R}"; }
+}
