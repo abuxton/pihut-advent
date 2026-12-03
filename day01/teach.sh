@@ -11,7 +11,7 @@ DN_DESC="Meet the Raspberry Pi Pico H: set up a Python venv with mpremote, flash
 MPY_VERSION="v1.29.0"
 MPY_UF2="RPI_PICO-20260824-${MPY_VERSION}.uf2"
 MPY_URL="https://micropython.org/resources/firmware/${MPY_UF2}"
-MPR=".venv/bin/mpremote"
+MPR=".venv/bin/python -m mpremote"   # survives the repo folder moving; .venv/bin/mpremote does not
 
 dn_steps() {
   # ── Part 1: your computer ──────────────────────────────────────────
@@ -26,12 +26,12 @@ dn_steps() {
 "python3 --version"
 
   cmd "Create a virtual environment" \
-"A venv is a private Python install inside this project folder (.venv/), so the tools we add don't affect the rest of your system. If .venv already exists, this does nothing harmful." \
-"python3 -m venv .venv"
+"A venv is a private Python install inside this project folder (.venv/), so the tools we add don't affect the rest of your system. --clear empties any existing .venv first. That matters because a venv writes its own absolute path into its scripts: move or rename the project folder and .venv/bin/pip breaks with 'bad interpreter'. The fix is always to recreate it. It's also why these lessons run '.venv/bin/python -m mpremote', which keeps working after a move." \
+"python3 -m venv --clear .venv"
 
   cmd "Install mpremote" \
 "mpremote is MicroPython's official command-line tool. It can run a file on the Pico, copy files to it, or give you a live Python prompt (the REPL)." \
-".venv/bin/pip install --upgrade mpremote && $MPR version"
+".venv/bin/python -m pip install --upgrade mpremote && $MPR version"
 
   # ── Part 2: firmware ───────────────────────────────────────────────
   explain "What is firmware, and what is BOOTSEL?" \
