@@ -11,6 +11,7 @@
 #   explain  "Title" "Text"             – read-only: just teaches something
 #   manual   "Title" "Instructions"     – something YOU do by hand (e.g. plug in USB)
 #   cmd      "Title" "Why" "command"    – a shell command you can run, skip, or copy
+#   guide    "URL"                      – a command step that opens the day's guide in a browser
 #
 # Modes:
 #   --list      print the numbered step titles (the execution order) and exit
@@ -189,6 +190,16 @@ cmd() { # title why command
       q|Q) echo "   Stopped at step $DN_N. Resume with: --from $DN_N"; exit 0 ;;
     esac
   done
+}
+
+# A ready-made first step: open the day's guide in your browser, because the
+# diagrams and photos are easier to follow than any terminal text.
+guide() { # url
+  local opener="open"
+  command -v open >/dev/null 2>&1 || opener="xdg-open"
+  cmd "Open today's guide" \
+"The Pi Hut's guide has the photos and wiring diagrams. Keep it open beside the terminal and use it alongside these steps." \
+"$opener '$1'"
 }
 
 dn_main() { # "$@" – call after defining DN_TITLE and a dn_steps function

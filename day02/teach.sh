@@ -16,6 +16,8 @@ show_and_run() { # file – print the file, then run it on the Pico
 }
 
 dn_steps() {
+  guide "https://thepihut.com/blogs/raspberry-pi-tutorials/let-it-glow-maker-advent-calendar-day-2-lighting-leds"
+
   # ── Part 1: the theory, with a brew ────────────────────────────────
   explain "What's in box #2" \
 "A 15 mm diffused 'blocky' red LED, a 100 ohm resistor and two male-to-male jumper wires. Keep yesterday's Pico seated in the breadboard."

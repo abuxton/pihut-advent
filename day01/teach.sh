@@ -14,6 +14,8 @@ MPY_URL="https://micropython.org/resources/firmware/${MPY_UF2}"
 MPR=".venv/bin/python -m mpremote"   # survives the repo folder moving; .venv/bin/mpremote does not
 
 dn_steps() {
+  guide "https://thepihut.com/blogs/raspberry-pi-tutorials/let-it-glow-advent-calendar-day-1-lets-get-started"
+
   # ── Part 1: your computer ──────────────────────────────────────────
   explain "What's in box #1" \
 "A Raspberry Pi Pico H, two breadboards and a micro-USB cable. The Pico is a microcontroller: a tiny computer that runs ONE program, with no operating system. It has an RP2040 chip (2 cores, 133 MHz, 264 KB RAM, 2 MB flash) and 26 GPIO pins you can wire things to. The 'H' means the headers come pre-soldered."
