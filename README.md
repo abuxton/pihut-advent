@@ -8,7 +8,7 @@ Working through The Pi Hut's [12-day calendar](https://thepihut.com/pages/maker-
 |---|---|---|
 | [1](day01/README.md) | Let's Get Started | Pico H, 2× half breadboard, micro-USB cable |
 | [2](day02/README.md) | Lighting LEDs | 15 mm red LED, 100 Ω resistor |
-| 3 | Incredible Inputs | 2× tactile buttons + caps |
+| [3](day03/README.md) | Incredible Inputs | 2× tactile buttons + caps |
 | 4 | Brilliant Bar Graphs | 5-segment bar graph, network resistor |
 | 5 | Switch the DIP | 5-way DIP switch |
 | 6 | See the RGB | 2× 10 mm addressable RGB LEDs |
@@ -24,11 +24,11 @@ Working through The Pi Hut's [12-day calendar](https://thepihut.com/pages/maker-
 Each day's folder has a `README.md`, the MicroPython scripts and a `teach.sh` lesson. The lesson is a do-nothing script: every step explains itself and shows the exact command, and **nothing runs unless you choose it**.
 
 ```bash
-./day02/teach.sh --help       # what the lesson covers, modes, keys
-./day02/teach.sh --list       # the steps, in order
-./day02/teach.sh --dry-run    # read it all, run nothing
-./day02/teach.sh              # step by step: [r]un / [m]anual / [s]kip / [q]uit
-./day02/teach.sh --from 5     # resume at step 5
+./day03/teach.sh --help       # what the lesson covers, modes, keys
+./day03/teach.sh --list       # the steps, in order
+./day03/teach.sh --dry-run    # read it all, run nothing
+./day03/teach.sh              # step by step: [r]un / [m]anual / [s]kip / [q]uit
+./day03/teach.sh --from 5     # resume at step 5
 ```
 
 Setup (venv, `mpremote`, firmware) is covered in [Day 1](day01/README.md). The lesson framework is [`lib/do-nothing.sh`](lib/do-nothing.sh), which runs on macOS's built-in bash 3.2.
