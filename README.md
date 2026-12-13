@@ -12,7 +12,7 @@ Working through The Pi Hut's [12-day calendar](https://thepihut.com/pages/maker-
 | [4](day04/README.md) | Brilliant Bar Graphs | 5-segment bar graph, network resistor |
 | [5](day05/README.md) | Switch the DIP | 5-way DIP switch |
 | [6](day06/README.md) | See the RGB | 2× 10 mm addressable RGB LEDs |
-| 7 | Time to Slide | 45 mm slide potentiometer |
+| [7](day07/README.md) | Time to Slide | 45 mm slide potentiometer |
 | 8 | Rainbow Ring | 12-LED addressable RGB ring |
 | 9 | Ice Cold Coding | DHT20/AHT20 I2C temp & humidity sensor |
 | 10 | ULTRA Blinky | ~15-LED addressable string lights |
@@ -24,11 +24,11 @@ Working through The Pi Hut's [12-day calendar](https://thepihut.com/pages/maker-
 Each day's folder has a `README.md`, the MicroPython scripts and a `teach.sh` lesson. The lesson is a do-nothing script: every step explains itself and shows the exact command, and **nothing runs unless you choose it**.
 
 ```bash
-./day06/teach.sh --help       # what the lesson covers, modes, keys
-./day06/teach.sh --list       # the steps, in order
-./day06/teach.sh --dry-run    # read it all, run nothing
-./day06/teach.sh              # step by step: [r]un / [m]anual / [s]kip / [q]uit
-./day06/teach.sh --from 5     # resume at step 5
+./day07/teach.sh --help       # what the lesson covers, modes, keys
+./day07/teach.sh --list       # the steps, in order
+./day07/teach.sh --dry-run    # read it all, run nothing
+./day07/teach.sh              # step by step: [r]un / [m]anual / [s]kip / [q]uit
+./day07/teach.sh --from 5     # resume at step 5
 ```
 
 Setup (venv, `mpremote`, firmware) is covered in [Day 1](day01/README.md). The lesson framework is [`lib/do-nothing.sh`](lib/do-nothing.sh), which runs on macOS's built-in bash 3.2.
