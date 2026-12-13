@@ -32,6 +32,10 @@ top-right leg    ──► GP28/ADC2 (pin 34)
 - If the response isn't smooth, try swapping the two outer wires (3.3 V and GND). Some readers found the diagram's top legs the other way round.
 - **Leave the circuit as it is for Day 8.**
 
+## Making sound
+
+The Pico H has no speaker or buzzer, and nothing in the calendar makes sound. For [`08_theremin.py`](08_theremin.py) you need a **passive piezo buzzer**: GP15 (pin 20) to one leg, GND (pin 18) to the other. A passive buzzer plays whatever frequency the Pico sends it, so the slider can set the pitch. An *active* buzzer only beeps at one fixed pitch.
+
 ## Reading the slider
 
 The slider is a voltage divider: its wiper sits somewhere between 0 V and 3.3 V. The Pico's 12-bit ADC measures that, and `read_u16()` scales it to **0–65535**. Expect a little jitter, and ends that don't quite reach 0 or 65535. [`05_calibrated.py`](05_calibrated.py) shows how to smooth that out with averaging and dead zones.
@@ -47,6 +51,7 @@ The slider is a voltage divider: its wiper sits somewhere between 0 V and 3.3 V.
 | [`05_calibrated.py`](05_calibrated.py) | Extra: a dimmer that really turns off | averaging, dead zones |
 | [`06_colour_dial.py`](06_colour_dial.py) | Extra: colour dial on both LEDs | colour wheel, `ORDER` |
 | [`07_crossfade.py`](07_crossfade.py) | Extra: cross-fade between LEDs | `level` and `255 - level` |
+| [`08_theremin.py`](08_theremin.py) | Extra: slider sets a buzzer's pitch (**needs a passive piezo buzzer**) | `PWM` frequency as sound |
 
 The guide activities are written from the Pi Hut guide's structure, not copied from it. Check them against the guide if anything behaves differently.
 

@@ -87,6 +87,10 @@ Top-right leg -> GP28 (physical pin 34)."
 "One of the guide's project ideas. As LED 1 (red) gets brighter, LED 2 (blue) gets dimmer, because one uses level and the other 255 - level." \
 "$(show_and_run 07_crossfade.py)"
 
+  cmd "Extra: a slider theremin (needs a buzzer, Ctrl+C to stop)" \
+"The Pico H has no speaker, so this needs one part the calendar doesn't include: a PASSIVE piezo buzzer (an active one only beeps at one pitch). Unplug USB, then wire GP15 (pin 20) to one buzzer leg and GND (pin 18) to the other. PWM switches the pin on and off, like Day 2's fade, but here the frequency is the note you hear: the slider picks it, from 200 Hz to 2000 Hz. No buzzer? Press [s] to skip." \
+"$(show_and_run 08_theremin.py)"
+
   cmd "Turn everything off" \
 "Addressable LEDs keep their last colour. This sends (0, 0, 0) to both." \
 "$MPR exec \"from machine import Pin; from neopixel import NeoPixel; L=[NeoPixel(Pin(p), 1) for p in (2, 5)]; [(x.fill((0, 0, 0)), x.write()) for x in L]; print('All off')\""
