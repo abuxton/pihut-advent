@@ -59,3 +59,4 @@ The guide activities are written from the Pi Hut guide's structure, not copied f
 2. **Still nothing:** the data wire is on leg 2 (DATA OUT) instead of leg 4 (DATA IN).
 3. **Wrong colours:** that's the colour order, not a fault. See above.
 4. **LED 2 does LED 1's job:** the two data wires are swapped.
+5. **One LED dark, the other fine:** that LED is probably in **back to front**, legs 4-3-2-1 instead of 1-2-3-4. Its GND isn't connected and the data wire is on its 5 V leg, so the code runs without errors but nothing lights. Find the longest leg (2): it must be **second from the left**. To confirm, run the pin check in `teach.sh`: a healthy data pin reads 1 with the pull-up and 0 with the pull-down. A pin that reads **0 both times** is tied to ground.

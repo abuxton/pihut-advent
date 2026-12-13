@@ -107,7 +107,11 @@ leg 1 (5 V) -> red rail, leg 3 (GND) -> blue rail, leg 4 (DATA IN) -> GP2 (pin 4
 "$MPR exec \"$LEDS; [(x.fill((0, 0, 0)), x.write()) for x in L]; print('All off')\""
 
   explain "If an LED doesn't light" \
-"1) Nothing at all: check the rails. Is VBUS (pin 40) on the red rail, GND (pin 3) on the blue, and is leg 1 on red and leg 3 on blue?  2) Still nothing: the data wire is on leg 2 (DATA OUT) instead of leg 4 (DATA IN). Find the longest leg again.  3) Wrong colours: that's the GRB order, not a fault.  4) LED 2 does what LED 1 should: the two data wires are swapped."
+"1) Nothing at all: check the rails. Is VBUS (pin 40) on the red rail, GND (pin 3) on the blue, and is leg 1 on red and leg 3 on blue?  2) Still nothing: the data wire is on leg 2 (DATA OUT) instead of leg 4 (DATA IN). Find the longest leg again.  3) Wrong colours: that's the GRB order, not a fault.  4) LED 2 does what LED 1 should: the two data wires are swapped.  5) One LED dark, the other fine: that LED is probably in back to front (legs 4-3-2-1). The longest leg (2) must be second from the left. The next step checks it."
+
+  cmd "Check the LED data pins" \
+"If an LED stays dark, this checks its data pin. The Pico pulls each pin up, then down. A healthy pin reads 1 then 0. A pin that reads 0 both times is tied to ground: usually that LED is in back to front, or its data wire shares a row with GND (pin 3 sits right next to GP2). Unplug USB, fix the wiring, then run this again." \
+"$MPR exec \"from machine import Pin; [print('GP%d' % n, 'pull-up ->', Pin(n, Pin.IN, Pin.PULL_UP).value(), ' pull-down ->', Pin(n, Pin.IN, Pin.PULL_DOWN).value()) for n in (2, 5)]\""
 
   # ── Part 4: save your work ─────────────────────────────────────────
   cmd "Commit today's work" \
