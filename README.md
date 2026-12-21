@@ -16,7 +16,7 @@ Working through The Pi Hut's [12-day calendar](https://thepihut.com/pages/maker-
 | [8](day08/README.md) | Rainbow Ring | 12-LED addressable RGB ring |
 | [9](day09/README.md) | Ice Cold Coding | DHT20/AHT20 I2C temp & humidity sensor |
 | [10](day10/README.md) | ULTRA Blinky | ~15-LED addressable string lights |
-| 11 | Merry Membrane | 1×4 membrane keypad |
+| [11](day11/README.md) | Merry Membrane | 1×4 membrane keypad |
 | 12 | Dazzling Displays | 16×2 I2C LCD |
 
 ## How to follow along
@@ -24,11 +24,11 @@ Working through The Pi Hut's [12-day calendar](https://thepihut.com/pages/maker-
 Each day's folder has a `README.md`, the MicroPython scripts and a `teach.sh` lesson. The lesson is a do-nothing script: every step explains itself and shows the exact command, and **nothing runs unless you choose it**.
 
 ```bash
-./day10/teach.sh --help       # what the lesson covers, modes, keys
-./day10/teach.sh --list       # the steps, in order
-./day10/teach.sh --dry-run    # read it all, run nothing
-./day10/teach.sh              # step by step: [r]un / [m]anual / [s]kip / [q]uit
-./day10/teach.sh --from 5     # resume at step 5
+./day11/teach.sh --help       # what the lesson covers, modes, keys
+./day11/teach.sh --list       # the steps, in order
+./day11/teach.sh --dry-run    # read it all, run nothing
+./day11/teach.sh              # step by step: [r]un / [m]anual / [s]kip / [q]uit
+./day11/teach.sh --from 5     # resume at step 5
 ```
 
 Setup (venv, `mpremote`, firmware) is covered in [Day 1](day01/README.md). The lesson framework is [`lib/do-nothing.sh`](lib/do-nothing.sh), which runs on macOS's built-in bash 3.2.
