@@ -225,7 +225,7 @@ __marimo__/
 # --- PiHut advent ---
 # The Python template ignores lib/; ours holds the do-nothing framework
 !lib/
-# Downloaded MicroPython firmware (re-download with day01/teach.sh)
+# Downloaded MicroPython firmware (re-download with let-it-glow/day01/teach.sh)
 firmware/
 *.uf2
 .DS_Store
