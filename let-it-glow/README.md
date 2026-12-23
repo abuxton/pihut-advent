@@ -15,16 +15,16 @@ The Pi Hut's [Let it Glow](https://thepihut.com/pages/maker-advent-2023-guides) 
 | [9](day09/README.md) | Ice Cold Coding | DHT20/AHT20 I2C temp & humidity sensor |
 | [10](day10/README.md) | ULTRA Blinky | ~15-LED addressable string lights |
 | [11](day11/README.md) | Merry Membrane | 1×4 membrane keypad |
-| 12 | Dazzling Displays | 16×2 I2C LCD |
+| [12](day12/README.md) | Dazzling Displays | 16×2 I2C LCD |
 
 Run the lessons from the repo root:
 
 ```bash
-./let-it-glow/day11/teach.sh --help       # what the lesson covers, modes, keys
-./let-it-glow/day11/teach.sh --list       # the steps, in order
-./let-it-glow/day11/teach.sh --dry-run    # read it all, run nothing
-./let-it-glow/day11/teach.sh              # step by step: [r]un / [m]anual / [s]kip / [q]uit
-./let-it-glow/day11/teach.sh --from 5     # resume at step 5
+./let-it-glow/day12/teach.sh --help       # what the lesson covers, modes, keys
+./let-it-glow/day12/teach.sh --list       # the steps, in order
+./let-it-glow/day12/teach.sh --dry-run    # read it all, run nothing
+./let-it-glow/day12/teach.sh              # step by step: [r]un / [m]anual / [s]kip / [q]uit
+./let-it-glow/day12/teach.sh --from 5     # resume at step 5
 ```
 
 Setup (venv, `mpremote`, firmware) is covered in [Day 1](day01/README.md).

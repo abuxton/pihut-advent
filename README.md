@@ -4,7 +4,7 @@ PiHutAdvent on pico, for my fun and profit. The Pi Hut has made more than one 12
 
 | Calendar | Year | Folder | Status |
 |---|---|---|---|
-| [Let it Glow](https://thepihut.com/pages/maker-advent-2023-guides) | 2023 | [`let-it-glow/`](let-it-glow/README.md) | Days 1–11 done |
+| [Let it Glow](https://thepihut.com/pages/maker-advent-2023-guides) | 2023 | [`let-it-glow/`](let-it-glow/README.md) | All 12 days done |
 | [12 Projects of Codemas](https://thepihut.com/pages/maker-advent-2022-guides) | 2022 | [`codemas/`](codemas/README.md) | Next December |
 
 ## What's shared
@@ -21,11 +21,11 @@ These stay at the root so every calendar can use them:
 Each day's folder has a `README.md`, the MicroPython scripts and a `teach.sh` lesson. The lesson is a do-nothing script: every step explains itself and shows the exact command, and **nothing runs unless you choose it**. Lessons can be started from anywhere; they move to the repo root first.
 
 ```bash
-./let-it-glow/day11/teach.sh --help       # what the lesson covers, modes, keys
-./let-it-glow/day11/teach.sh --list       # the steps, in order
-./let-it-glow/day11/teach.sh --dry-run    # read it all, run nothing
-./let-it-glow/day11/teach.sh              # step by step: [r]un / [m]anual / [s]kip / [q]uit
-./let-it-glow/day11/teach.sh --from 5     # resume at step 5
+./let-it-glow/day12/teach.sh --help       # what the lesson covers, modes, keys
+./let-it-glow/day12/teach.sh --list       # the steps, in order
+./let-it-glow/day12/teach.sh --dry-run    # read it all, run nothing
+./let-it-glow/day12/teach.sh              # step by step: [r]un / [m]anual / [s]kip / [q]uit
+./let-it-glow/day12/teach.sh --from 5     # resume at step 5
 ```
 
 ## References
