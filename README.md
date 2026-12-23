@@ -4,7 +4,7 @@ PiHutAdvent on pico, for my fun and profit. The Pi Hut has made more than one 12
 
 | Calendar | Year | Folder | Status |
 |---|---|---|---|
-| [Let it Glow](https://thepihut.com/pages/maker-advent-2023-guides) | 2023 | [`let-it-glow/`](let-it-glow/README.md) | All 12 days done |
+| [Let it Glow](https://thepihut.com/pages/maker-advent-2023-guides) | 2023 | [`let-it-glow/`](let-it-glow/README.md) | All 12 days done, plus a bonus |
 | [12 Projects of Codemas](https://thepihut.com/pages/maker-advent-2022-guides) | 2022 | [`codemas/`](codemas/README.md) | Next December |
 
 ## What's shared
