@@ -229,3 +229,6 @@ __marimo__/
 firmware/
 *.uf2
 .DS_Store
+
+# Agent scratch space (README: "tmp/: scratch space, ignored by git")
+tmp/
