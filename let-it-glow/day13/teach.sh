@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../.." || exit 1
 . lib/do-nothing.sh
 
 DN_TITLE="Day 13 – Say It from a Flipper Zero (bonus)"
-DN_DESC="A bonus on the Day 12 circuit, with a Flipper Zero and the Day 11 box's jumper wires instead of a computer. Build a message on the Flipper; say.js sends it down a wire, and scroller.py on the Pico shows it on the LCD, saves it and answers. The Flipper powers it all too."
+DN_DESC="A bonus on the Day 12 circuit, with a Flipper Zero and the Day 11 box's jumper wires instead of a computer. Build a message on the Flipper; say.js sends it down a wire, and scroller.py on the Pico shows it on the LCD, saves it and answers. lights.js picks what the strand does, from the Flipper's pad. The Flipper powers it all too."
 MPR=".venv/bin/python -m mpremote"   # survives the repo folder moving; .venv/bin/mpremote does not
 DAY="let-it-glow/day13"
 
@@ -31,8 +31,8 @@ dn_steps() {
 "With no computer to start it, the scroller has to start itself, so it goes on as main.py. Your last message, or 'No message yet', should appear." \
 "$MPR cp $DAY/scroller.py :main.py + reset"
 
-  manual "Put the app on the Flipper" \
-"In qFlipper's File manager, drag $DAY/say.js into SD Card/apps/Scripts/."
+  manual "Put the apps on the Flipper" \
+"In qFlipper's File manager, drag $DAY/say.js and $DAY/lights.js into SD Card/apps/Scripts/."
 
   # ── Part 3: wire it up ─────────────────────────────────────────────
   manual "Unplug the Pico" \
@@ -53,6 +53,12 @@ Flipper 1 (5V) -> the + rail. Not pin 9, 3V3: the LCD and strand need 5V."
   manual "Say something" \
 "On the Flipper: Apps > Scripts > say. Add words (_ is a space, hold OK for a capital), add a picture, then Send to the Pico. 'Top or bottom row' picks the row you're writing; the top of the menu says which. It says 'Sent!' when the Pico answers. 'No answer' and a dark LCD? 5V on GPIO is off: GPIO > 5V on GPIO > ON. A script can't turn it on for you."
 
+  explain "One wire, two jobs" \
+"The same wire now carries two kinds of line. Each starts with a word that says what it is: SAY for the LCD, LIGHTS for the strand. The scroller reads the first word and hands the rest to the right part of the script. That's all a protocol is: an agreement about what the lines look like."
+
+  manual "Change the lights" \
+"On the Flipper: Apps > Scripts > lights. Up and Down to move, hold to keep going, OK to send. Each OK changes the strand straight away and the Flipper's LED blinks green. Try Rainbow, then Brightness... > 1. Back leaves the app. The message on the LCD stays as it was."
+
   manual "Put it away" \
 "Turn 5V on GPIO off, take the Flipper's wires out and put them back in the Day 11 box, and only then plug the Pico's USB back in."
 
@@ -61,7 +67,7 @@ Flipper 1 (5V) -> the + rail. Not pin 9, 3V3: the LCD and strand need 5V."
 "$MPR rm :main.py"
 
   explain "Recap" \
-"Two devices, three wires and an agreed speed is all a serial link needs. Ending each message with a new line tells the listener when it's whole, and an answer tells the sender it arrived. Day 13.5 does the same job with no wires at all: the Flipper pretends to be a keyboard."
+"Two devices, three wires and an agreed speed is all a serial link needs. Ending each message with a new line tells the listener when it's whole, a first word tells it what kind of message it is, and an answer tells the sender it arrived. Day 13.5 does the same job with no wires at all: the Flipper pretends to be a keyboard."
 }
 
 dn_main "$@"
