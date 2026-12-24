@@ -1,9 +1,11 @@
 // Day 13 – Day 12.5's say.sh, but on a Flipper Zero: build a message, send it to the Pico, watch it scroll.
 // Runs on the Flipper: copy it to SD Card/apps/Scripts/ and open it from Apps > Scripts.
 // The Pico must be running scroller.py, wired as in the README (Flipper 13 -> GP1, 14 -> GP0, GND).
+// 5V on GPIO has to be switched on by hand: GPIO > 5V on GPIO > ON. A script can't do it.
 //
 // The Flipper's keyboard only has letters, numbers and _ so the message is built in pieces:
-// words from the keyboard, emoticons and punctuation from a list.
+// words from the keyboard, emoticons and punctuation from a list. Each piece goes on the row
+// you're writing: the top one to start with, or the bottom one after "Top or bottom row".
 //
 // Its JavaScript has no closures: a function can't see variables outside itself. So everything
 // lives in one object, app, and each function is handed it as an argument.
@@ -29,16 +31,20 @@ let app = {
     notify: notify,
     serial: serial,
     pictures: pictures,
+    rowNames: ["Top", "Bottom"],
+    rowWords: ["top", "bottom"],
     maxLength: 160,
-    pieces: [],     // the message so far, e.g. ["Merry Christmas", "/tree", "|", "Hello"]
+    rows: [[], []], // the pieces on each row, e.g. [["Merry Christmas", "/tree"], ["Hello", "!"]]
+    row: 0,         // the row you're writing on: 0 is the top, 1 the bottom
     views: {
-        menu: submenuView.makeWith({ header: "Say something" }, [
+        menu: submenuView.makeWith({ header: "Top:" }, [
             "Add words",
             "Add picture or symbol",
             "Send to the Pico",
-            "Start the bottom row",
+            "Top or bottom row",
             "Undo last piece",
-            "Clear message",
+            "Clear...",
+            "Show the message",
         ]),
         words: textInputView.makeWith({
             header: "Words (_ is a space)",
@@ -46,15 +52,24 @@ let app = {
             maxLength: 60,
         }),
         pictures: submenuView.makeWith({ header: "Picture or symbol" }, pictures),
+        rowChoice: submenuView.makeWith({ header: "Write on which row?" }, [
+            "Top row",
+            "Bottom row",
+        ]),
+        clearChoice: submenuView.makeWith({ header: "Clear what?" }, [
+            "Clear the top row",
+            "Clear the bottom row",
+            "Clear both rows",
+        ]),
         result: dialogView.makeWith({ center: "OK" }),
     },
 
-    // Join the pieces: a space between them, except around punctuation ("Hi" "!" is "Hi!")
-    message: function (app) {
+    // Join one row's pieces: a space between them, except around punctuation ("Hi" "!" is "Hi!")
+    join: function (pieces) {
         let text = "";
-        for (let i = 0; i < app.pieces.length; i++) {
-            let piece = app.pieces[i];
-            let last = i > 0 ? app.pieces[i - 1] : "";
+        for (let i = 0; i < pieces.length; i++) {
+            let piece = pieces[i];
+            let last = i > 0 ? pieces[i - 1] : "";
             let hugsLeft = "!?.,'-:".indexOf(piece) >= 0;
             let hugsRight = last === "'" || last === "-";
             if (i > 0 && !hugsLeft && !hugsRight) text += " ";
@@ -63,12 +78,28 @@ let app = {
         return text;
     },
 
-    // Back to the menu, with the end of the message across the top
+    // The whole message, as scroller.py wants it: the bottom row, if there is one, after a |
+    message: function (app) {
+        let text = app.join(app.rows[0]);
+        if (app.rows[1].length > 0) text += "|" + app.join(app.rows[1]);
+        return text;
+    },
+
+    isEmpty: function (app) {
+        return app.rows[0].length === 0 && app.rows[1].length === 0;
+    },
+
+    // The end of some text, if it's longer than will fit
+    tail: function (text, fits) {
+        if (text.length <= fits) return text;
+        return ".." + text.slice(text.length - fits + 2);
+    },
+
+    // Back to the menu, with the row you're writing and the end of it across the top.
+    // Always arrive from another view: the Flipper doesn't redraw a menu that's already showing.
     showMenu: function (app) {
-        let text = app.message(app);
-        if (text.length === 0) text = "Say something";
-        if (text.length > 20) text = ".." + text.slice(text.length - 18);
-        app.views.menu.set("header", text);
+        let name = app.rowNames[app.row] + ": ";
+        app.views.menu.set("header", name + app.tail(app.join(app.rows[app.row]), 20 - name.length));
         app.gui.viewDispatcher.switchTo(app.views.menu);
     },
 
@@ -78,19 +109,64 @@ let app = {
         app.gui.viewDispatcher.switchTo(app.views.result);
     },
 
+    // Both rows on one screen
+    showMessage: function (app) {
+        if (app.isEmpty(app)) {
+            app.showResult(app, "Nothing yet", "Add some words first.");
+            return;
+        }
+        let top = app.join(app.rows[0]);
+        let bottom = app.join(app.rows[1]);
+        if (top.length === 0) top = "(empty)";
+        if (bottom.length === 0) bottom = "(empty)";
+        app.showResult(app, "Your message", "T: " + app.tail(top, 18) + "\nB: " + app.tail(bottom, 18));
+    },
+
     add: function (app, piece) {
-        app.pieces.push(piece);
+        app.rows[app.row].push(piece);
         if (app.message(app).length > app.maxLength) {
-            app.pieces.splice(app.pieces.length - 1, 1);
+            app.undoQuietly(app);
             app.showResult(app, "Too long", "That didn't fit.\nSend it, or undo a piece.");
             return;
         }
         app.showMenu(app);
     },
 
+    // Take the last piece off the row you're writing. A plain loop, not splice
+    undoQuietly: function (app) {
+        let pieces = app.rows[app.row];
+        let kept = [];
+        for (let i = 0; i < pieces.length - 1; i++) kept.push(pieces[i]);
+        app.rows[app.row] = kept;
+    },
+
+    undo: function (app) {
+        let pieces = app.rows[app.row];
+        let name = app.rowWords[app.row];
+        if (pieces.length === 0) {
+            app.showResult(app, "Nothing to undo", "The " + name + " row is empty.");
+            return;
+        }
+        let last = pieces[pieces.length - 1];
+        app.undoQuietly(app);
+        app.showResult(app, "Undone", "Took " + last + "\noff the " + name + " row.");
+    },
+
+    clear: function (app, which) {
+        if (which === 2) {
+            app.rows = [[], []];
+            app.row = 0;
+            app.showResult(app, "Cleared", "Both rows empty.\nBack to the top row.");
+            return;
+        }
+        app.rows[which] = [];
+        app.row = which;
+        app.showResult(app, "Cleared", app.rowNames[which] + " row empty.\nWriting on it now.");
+    },
+
     // One line each way: "SAY <message>", and the Pico answers "SAID" once it's on the screen
     send: function (app) {
-        if (app.pieces.length === 0) {
+        if (app.isEmpty(app)) {
             app.showResult(app, "Nothing to send", "Add some words first.");
             return;
         }
@@ -98,7 +174,7 @@ let app = {
         app.serial.write("\nSAY " + app.message(app) + "\n");
         if (app.serial.expect("SAID", 2000) === undefined) {
             app.notify.error();
-            app.showResult(app, "No answer", "Is scroller.py running?\nCheck 13-GP1, 14-GP0, GND");
+            app.showResult(app, "No answer", "Is 5V on GPIO on?\nIs scroller.py running?\nCheck 13-GP1, 14-GP0, GND");
         } else {
             app.notify.success();
             app.showResult(app, "Sent!", "It's on the screen.");
@@ -115,17 +191,13 @@ eventLoop.subscribe(app.views.menu.chosen, function (_sub, index, app) {
     } else if (index === 2) {
         app.send(app);
     } else if (index === 3) {
-        if (app.message(app).indexOf("|") >= 0) {
-            app.showResult(app, "Already there", "The LCD only has two rows.");
-        } else {
-            app.add(app, "|");
-        }
+        app.gui.viewDispatcher.switchTo(app.views.rowChoice);
     } else if (index === 4) {
-        if (app.pieces.length > 0) app.pieces.splice(app.pieces.length - 1, 1);
-        app.showMenu(app);
+        app.undo(app);
     } else if (index === 5) {
-        app.pieces = [];
-        app.showMenu(app);
+        app.gui.viewDispatcher.switchTo(app.views.clearChoice);
+    } else if (index === 6) {
+        app.showMessage(app);
     }
 }, app);
 
@@ -140,6 +212,15 @@ eventLoop.subscribe(app.views.words.input, function (_sub, typed, app) {
 
 eventLoop.subscribe(app.views.pictures.chosen, function (_sub, index, app) {
     app.add(app, app.pictures[index]);
+}, app);
+
+eventLoop.subscribe(app.views.rowChoice.chosen, function (_sub, index, app) {
+    app.row = index;
+    app.showMenu(app);
+}, app);
+
+eventLoop.subscribe(app.views.clearChoice.chosen, function (_sub, index, app) {
+    app.clear(app, index);
 }, app);
 
 eventLoop.subscribe(app.views.result.input, function (_sub, _button, app) {

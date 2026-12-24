@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../.." || exit 1
 . lib/do-nothing.sh
 
 DN_TITLE="Day 13 – Say It from a Flipper Zero (bonus)"
-DN_DESC="A bonus on the Day 12 circuit, with a Flipper Zero instead of a computer. Build a message on the Flipper; say.js sends it down a wire, and scroller.py on the Pico shows it on the LCD, saves it and answers. The Flipper powers it all too."
+DN_DESC="A bonus on the Day 12 circuit, with a Flipper Zero and the Day 11 box's jumper wires instead of a computer. Build a message on the Flipper; say.js sends it down a wire, and scroller.py on the Pico shows it on the LCD, saves it and answers. The Flipper powers it all too."
 MPR=".venv/bin/python -m mpremote"   # survives the repo folder moving; .venv/bin/mpremote does not
 DAY="let-it-glow/day13"
 
@@ -39,20 +39,22 @@ dn_steps() {
 "Disconnect its USB, and leave it unplugged from here on: the Flipper's 5V and the Pico's USB must never be connected together."
 
   manual "Wire the Flipper" \
-"Flipper 13 (TX) -> GP1 (pin 2).
+"Use the male-to-male jumpers from the Day 11 box, the keypad's.
+Flipper 13 (TX) -> GP1 (pin 2).
 Flipper 14 (RX) -> GP0 (pin 1).
 Flipper 11 (GND) -> GND (pin 38), with the LCD's.
-Flipper 1 (5V) -> VBUS (pin 40), with the LCD's. Not 3V3: the LCD and strand need VBUS."
+The fifth jumper: VBUS (pin 40) -> the breadboard's + rail. Move the LCD's VCC and the strand's power onto the rail too. Only 5V goes on it: the sensor stays on 3V3.
+Flipper 1 (5V) -> the + rail. Not pin 9, 3V3: the LCD and strand need 5V."
 
   manual "Turn the power on" \
 "On the Flipper: GPIO > 5V on GPIO > ON. The Pico starts and the last message appears."
 
   # ── Part 4: say something ──────────────────────────────────────────
   manual "Say something" \
-"On the Flipper: Apps > Scripts > say. Add words (_ is a space, hold OK for a capital), add a picture, then Send to the Pico. It says 'Sent!' when the Pico answers."
+"On the Flipper: Apps > Scripts > say. Add words (_ is a space, hold OK for a capital), add a picture, then Send to the Pico. 'Top or bottom row' picks the row you're writing; the top of the menu says which. It says 'Sent!' when the Pico answers. 'No answer' and a dark LCD? 5V on GPIO is off: GPIO > 5V on GPIO > ON. A script can't turn it on for you."
 
   manual "Put it away" \
-"Turn 5V on GPIO off, take the Flipper's wires out, and only then plug the Pico's USB back in."
+"Turn 5V on GPIO off, take the Flipper's wires out and put them back in the Day 11 box, and only then plug the Pico's USB back in."
 
   cmd "Take main.py off again" \
 "So the Pico goes back to doing nothing at power-up. Do this before any other project. An error here just means it wasn't installed." \

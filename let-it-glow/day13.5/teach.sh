@@ -26,7 +26,7 @@ dn_steps() {
 "In qFlipper's File manager, drag $DAY/type.js into SD Card/apps/Scripts/. Then close qFlipper: the Flipper can't be a keyboard while it's connected."
 
   manual "Plug both in" \
-"The Pico, with the Day 12 circuit, and the Flipper, each on its own USB cable to the computer. Take off any Day 13 wires between them first."
+"The Pico, with the Day 12 circuit, and the Flipper, each on its own USB cable to the computer. Take off any Day 13 wires between them first, and put them back in the Day 11 box. If 5V on GPIO is still on from Day 13, turn it off: GPIO > 5V on GPIO > OFF."
 
   cmd "Does say.sh work without the Flipper?" \
 "Get this right first, then add the Flipper. BOOTSEL or Ctrl+C stops the scroll." \
