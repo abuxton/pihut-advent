@@ -1,6 +1,7 @@
-// Day 12.5 – say.sh, but on a Flipper Zero: build a message, send it to the Pico, watch it scroll.
+// Day 13.5 – the Flipper as a USB keyboard: build a message, and it types the say.sh command for you.
 // Runs on the Flipper: copy it to SD Card/apps/Scripts/ and open it from Apps > Scripts.
-// The Pico must be running scroller.py, wired as in the README (Flipper 13 -> GP1, 14 -> GP0, GND).
+// Plug the Flipper into your computer, and click on a terminal in the repo folder first:
+// a keyboard types into whatever window is in front.
 //
 // The Flipper's keyboard only has letters, numbers and _ so the message is built in pieces:
 // words from the keyboard, emoticons and punctuation from a list.
@@ -15,7 +16,14 @@ let submenuView = require("gui/submenu");
 let textInputView = require("gui/text_input");
 let dialogView = require("gui/dialog");
 let notify = require("notification");
-let serial = require("serial");
+let badusb = require("badusb");
+
+// What to type before the message. The -- means "no more options", so any message is safe after it.
+let command = "./let-it-glow/day12.5/say.sh -- ";
+
+// Which keyboard your computer thinks it has. If symbols come out wrong, try another file from
+// SD Card/badusb/assets/layouts, such as en-UK.kl
+let layout = "/ext/badusb/assets/layouts/en-US.kl";
 
 // The same 8 as EMOTICONS in scroller.py. Drawn your own there? Change the name here too.
 let pictures = [
@@ -27,7 +35,8 @@ let app = {
     eventLoop: eventLoop,
     gui: gui,
     notify: notify,
-    serial: serial,
+    badusb: badusb,
+    command: command,
     pictures: pictures,
     maxLength: 160,
     pieces: [],     // the message so far, e.g. ["Merry Christmas", "/tree", "|", "Hello"]
@@ -35,7 +44,7 @@ let app = {
         menu: submenuView.makeWith({ header: "Say something" }, [
             "Add words",
             "Add picture or symbol",
-            "Send to the Pico",
+            "Type it",
             "Start the bottom row",
             "Undo last piece",
             "Clear message",
@@ -88,21 +97,31 @@ let app = {
         app.showMenu(app);
     },
 
-    // One line each way: "SAY <message>", and the Pico answers "SAID" once it's on the screen
+    // Put the message in single quotes, so the shell leaves it alone. A ' inside it becomes '\''
+    quote: function (text) {
+        let quoted = "'";
+        for (let i = 0; i < text.length; i++) {
+            let letter = text.slice(i, i + 1);
+            quoted += letter === "'" ? "'\\''" : letter;
+        }
+        return quoted + "'";
+    },
+
     send: function (app) {
         if (app.pieces.length === 0) {
-            app.showResult(app, "Nothing to send", "Add some words first.");
+            app.showResult(app, "Nothing to type", "Add some words first.");
             return;
         }
-        app.serial.readAny(10);     // throw away anything old, so it can't pass for the answer
-        app.serial.write("\nSAY " + app.message(app) + "\n");
-        if (app.serial.expect("SAID", 2000) === undefined) {
+        if (!app.badusb.isConnected()) {
             app.notify.error();
-            app.showResult(app, "No answer", "Is scroller.py running?\nCheck 13-GP1, 14-GP0, GND");
-        } else {
-            app.notify.success();
-            app.showResult(app, "Sent!", "It's on the screen.");
+            app.showResult(app, "Not connected", "Plug the Flipper into\nyour computer.");
+            return;
         }
+        app.badusb.press("CTRL", "c");      // stop the last message's scroll, if it's still going
+        delay(1500);                        // give the terminal its prompt back
+        app.badusb.println(app.command + app.quote(app.message(app)), 10);
+        app.notify.success();
+        app.showResult(app, "Typed!", "Look at your computer.");
     },
 };
 
@@ -155,7 +174,8 @@ eventLoop.subscribe(gui.viewDispatcher.navigation, function (_sub, _item, app) {
     app.showMenu(app);
 }, app);
 
-serial.setup("usart", 115200);      // pins 13 (TX) and 14 (RX)
+// Any ID will do, as long as no real keyboard uses it. These are the ones in Flipper's own demo.
+badusb.setup({ vid: 0xAAAA, pid: 0xBBBB, mfrName: "Flipper", prodName: "Zero", layoutPath: layout });
 app.showMenu(app);
 eventLoop.run();
-serial.end();
+badusb.quit();      // back to being a Flipper, so qFlipper can see it again

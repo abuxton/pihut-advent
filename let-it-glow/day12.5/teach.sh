@@ -62,28 +62,7 @@ dn_steps() {
 "Remove main.py (an error here just means it wasn't installed) so the Pico goes back to doing nothing at power-up, then turn the screen and strand off. Do this before you start Codemas, or any other project." \
 "$MPR rm :main.py; $MPR exec \"from machine import Pin, I2C; from neopixel import NeoPixel; from pico_i2c_lcd import I2cLcd; s=NeoPixel(Pin(2), 15); s.fill((0, 0, 0)); s.write(); l=I2cLcd(I2C(1, sda=Pin(14), scl=Pin(15)), 0x27, 2, 16); l.clear(); l.backlight_off(); print('main.py gone, all off')\""
 
-  # ── Part 5: from a Flipper Zero (optional) ─────────────────────────
-  explain "Say it from a Flipper Zero (optional)" \
-"No Flipper? Skip to the commit step. flipper/say.js is say.sh again, but running on the Flipper: it sends 'SAY your message' down a wire, and scroller.py, which listens while it scrolls, saves it, shows it and answers SAID. That's a serial port, or UART: one wire each way, and both ends agree on the speed (115200)."
-
-  cmd "Put the scroller on as main.py" \
-"With no computer to start it, the scroller has to start itself." \
-"$MPR cp $DAY/scroller.py :main.py + reset"
-
-  manual "Put the app on the Flipper" \
-"In qFlipper's File manager, drag $DAY/flipper/say.js into SD Card/apps/Scripts/."
-
-  manual "Wire the Flipper" \
-"Unplug the Pico's USB first, and leave it unplugged: the Flipper's 5V and the Pico's USB must never be connected together.
-Flipper 13 (TX) -> GP1 (pin 2).
-Flipper 14 (RX) -> GP0 (pin 1).
-Flipper 11 (GND) -> GND (pin 38), with the LCD's.
-Flipper 1 (5V) -> VBUS (pin 40), with the LCD's. Not 3V3: the LCD and strand need VBUS."
-
-  manual "Say something from the Flipper" \
-"GPIO > 5V on GPIO > ON: your last message appears. Then Apps > Scripts > say. Add words (_ is a space), add a picture, Send to the Pico. When you've finished: 5V on GPIO off, take the Flipper's wires out, and only then plug the Pico's USB back in. To take main.py off, run the 'Take main.py off again' step."
-
-  # ── Part 6: save your work ─────────────────────────────────────────
+  # ── Part 5: save your work ─────────────────────────────────────────
   cmd "Commit the bonus" \
 "Save Day 12.5 in git. message.txt is ignored, so your messages stay out." \
 "git status --short && git add README.md let-it-glow/README.md let-it-glow/day12.5 && git commit -m 'Day 12.5: say it on the screen'"
