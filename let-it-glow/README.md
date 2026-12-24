@@ -16,7 +16,7 @@ The Pi Hut's [Let it Glow](https://thepihut.com/pages/maker-advent-2023-guides) 
 | [10](day10/README.md) | ULTRA Blinky | ~15-LED addressable string lights |
 | [11](day11/README.md) | Merry Membrane | 1×4 membrane keypad |
 | [12](day12/README.md) | Dazzling Displays | 16×2 I2C LCD |
-| [12.5](day12.5/README.md) | Say It on the Screen (bonus) | none: type a message, it scrolls on the LCD with `/tree`-style emoticons |
+| [12.5](day12.5/README.md) | Say It on the Screen (bonus) | none: type a message, on your computer or a Flipper Zero, and it scrolls on the LCD with `/tree`-style emoticons |
 
 Run the lessons from the repo root:
 

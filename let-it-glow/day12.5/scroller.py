@@ -5,12 +5,15 @@
 #   a | splits it: the part before goes on the top row, the part after on the bottom
 # A row that fits in 16 characters sits still in the middle; a longer one scrolls.
 # The strand twinkles warm white while it runs.
+# While it runs it also listens on GP0/GP1 for new messages from a Flipper Zero (flipper/say.js).
 # Needs lcd_api.py and pico_i2c_lcd.py on the Pico (from Day 12).
 # Wiring: as Day 12. LCD GND -> pin 38, VCC -> VBUS (pin 40), SDA -> GP14 (pin 19), SCL -> GP15 (pin 20).
 # Strand: striped 5V -> VBUS (pin 40), DIN -> GP2 (pin 4), GND -> pin 3.
-from machine import Pin, I2C
+# Flipper (optional): 13 (TX) -> GP1 (pin 2), 14 (RX) -> GP0 (pin 1), GND -> GND. See the README for power.
+from machine import Pin, I2C, UART
 from neopixel import NeoPixel
 from pico_i2c_lcd import I2cLcd
+import os
 import random
 import rp2
 import time
@@ -78,6 +81,9 @@ def read_message():
         text = ""
     if not text:
         text = "No message yet /smile|run say.sh"
+    return text
+
+def split_rows(text):
     top, _, bottom = text.partition("|")
     return to_lcd(top.strip()), to_lcd(bottom.strip())
 
@@ -98,6 +104,36 @@ class Row:
         if self.scrolls:
             self.start = (self.start + 1) % len(self.text)
 
+class Listener:
+    # Messages down the wire from the Flipper. Each is one line: SAY Merry Christmas /tree
+    def __init__(self):
+        os.dupterm(None)          # if boot.py put the REPL on these pins, take them back
+        # The pull-up keeps the pin quiet when no Flipper is plugged in
+        rx = Pin(1, Pin.IN, Pin.PULL_UP)
+        self.uart = UART(0, 115200, tx=Pin(0), rx=rx, rxbuf=512)
+        self.heard = b""
+
+    def message(self):
+        # A new message, or None if there isn't a whole one yet
+        if self.uart.any():
+            self.heard = (self.heard + self.uart.read())[-512:]
+        if b"\n" not in self.heard:
+            return None
+        line, _, self.heard = self.heard.partition(b"\n")
+        if not line.startswith(b"SAY "):          # noise on the wire
+            return None
+        return "".join(chr(b) if b < 128 else "?" for b in line[4:]).strip()
+
+    def answer(self):
+        self.uart.write("SAID\n")
+
+def show(text):
+    # Print the message, and make its two rows
+    top, bottom = split_rows(text)
+    print("Top:   ", top)
+    print("Bottom:", bottom)
+    return [Row(top), Row(bottom)]
+
 i2c = I2C(1, sda=Pin(14), scl=Pin(15), freq=400000)
 lcd = I2cLcd(i2c, 0x27, 2, 16)   # some backpacks are 0x3F: see Day 12's scan
 strand = NeoPixel(Pin(2), 15)
@@ -106,16 +142,21 @@ strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows
 for n, name in enumerate(ORDER):
     lcd.custom_char(n, EMOTICONS[name])
 
-top, bottom = read_message()
-rows = [Row(top), Row(bottom)]
-print("Top:   ", top)
-print("Bottom:", bottom)
+listener = Listener()
+rows = show(read_message())
 
 lcd.clear()
 levels = [0] * 15
 ticks = 0
 try:
     while True:
+        said = listener.message()
+        if said:
+            with open("message.txt", "w") as f:   # keep it, so it's still there after a restart
+                f.write(said)
+            rows = show(said)
+            ticks = 0                             # put it on the screen straight away
+            listener.answer()
         if ticks % (SCROLL_MS // 50) == 0:        # time to move the text along
             for number, row in enumerate(rows):
                 lcd.move_to(0, number)
