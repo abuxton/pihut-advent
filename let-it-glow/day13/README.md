@@ -2,7 +2,7 @@
 
 **Box:** none, it's a bonus. The [Day 12](../day12/README.md) circuit, plus a [Flipper Zero](https://flipper.net) and 5 male-to-male jumper wires. The ones from the [Day 11](../day11/README.md) box, the keypad's, are just right. Put them back in that box when you've finished.
 
-[Day 12.5](../day12.5/README.md) without the computer. Build a message on the Flipper, send it down a wire, and it scrolls on the LCD. [`say.js`](say.js) on the Flipper does `say.sh`'s job; [`scroller.py`](scroller.py) on the Pico is Day 12.5's scroller with an ear on the wire.
+[Day 12.5](../day12.5/README.md) without the computer. Build a message on the Flipper, send it down a wire, and it scrolls on the LCD. [`say.js`](say.js) on the Flipper does `say.sh`'s job; [`scroller.py`](scroller.py) on the Pico is Day 12.5's scroller with an ear on the wire. A second app, [`lights.js`](lights.js), picks what the strand does, from the pad.
 
 **Tested on a real Flipper Zero and Pico**, on the Flipper's standard firmware, 1.5.1. No add-on boards needed, just an SD card.
 
@@ -22,7 +22,7 @@
 .venv/bin/python -m mpremote cp let-it-glow/day13/scroller.py :main.py + reset
 ```
 
-**2. Put the app on the Flipper.** In qFlipper's File manager, drag `say.js` into `SD Card/apps/Scripts/`.
+**2. Put the apps on the Flipper.** In qFlipper's File manager, drag `say.js` and `lights.js` into `SD Card/apps/Scripts/`.
 
 **3. Unplug the Pico's USB, then wire it up** with the Day 11 jumpers. The Day 12 circuit stays as it is.
 
@@ -65,6 +65,28 @@ Apps > Scripts > `say`. The top of the menu says which row you're writing, `Top:
 
 Back returns to the menu, and from the menu leaves the app. Turn 5V on GPIO off when you've finished, take the wires out and put them back in the Day 11 box.
 
+## Change the lights
+
+Apps > Scripts > `lights`. It's all on the pad: **Up** and **Down** to move (hold to keep going), **OK** to send, **Back** to go back. Each OK goes straight to the strand and the Flipper's LED blinks green, and the menu stays put, so you can run up and down the list and watch.
+
+| Menu | The strand |
+|---|---|
+| Brightness... | 1 to 5. 5 is as bright as Day 10, and where it starts |
+| Twinkle | warm white sparkles that fade: what it does until you pick something |
+| Rainbow | the whole rainbow along the strand, rolling round |
+| Candy cane | red and white stripes, marching along |
+| Chase | a gold light runs along a dim green strand, with a tail |
+| Fire | every LED flickers red to orange |
+| Sparkle | Twinkle, but red, green, gold and blue |
+| Breathe | glows up and fades, a new colour each breath |
+| Warm white, Red, Green, Blue, Gold, Purple | one colour, still |
+| Red & green, Red, green & gold, Ice: blue & white | the colours take turns along the strand |
+| Off | off. The LCD carries on |
+
+The scroller keeps your pick in `lights.txt`, so the strand comes back the same after a restart. The message on the LCD doesn't change; `say.js` and `lights.js` can take turns as often as you like.
+
+To add your own colour, add it to `COLOURS` and `SOLIDS` in `scroller.py`, and its label and word to the lists at the top of `lights.js`, in the same place in both lists.
+
 ## How they talk
 
 A serial port, or UART: one wire each way, both ends set to the same speed (115200). Each message is one line.
@@ -72,15 +94,23 @@ A serial port, or UART: one wire each way, both ends set to the same speed (1152
 ```
 Flipper → Pico   SAY Merry Christmas /tree
 Pico → Flipper   SAID
+
+Flipper → Pico   LIGHTS rainbow
+Pico → Flipper   LIT
+
+Flipper → Pico   LIGHTS level 3
+Pico → Flipper   LIT
 ```
 
-The Pico answers once the message is saved in `message.txt`, so it's still there after a restart. Anything that doesn't start with `SAY ` is ignored as noise.
+The Pico answers once the message is saved in `message.txt`, or the lights in `lights.txt`, so they're still there after a restart. A `LIGHTS` it doesn't know gets no answer, and anything that doesn't start with `SAY ` or `LIGHTS ` is ignored as noise.
 
 ## If it doesn't work
 
 1. **"No answer" on the Flipper:** 5V on GPIO is off (a script can't switch it on, so it's GPIO > 5V on GPIO > ON), the scroller isn't running (BOOTSEL stops it until the next restart), it's Day 12.5's instead of this one, or 13 and 14 are swapped.
 2. **LCD and strand dark:** 5V on GPIO is off, or the power wire is on 3V3.
 3. **`ImportError: no module named 'pico_i2c_lcd'`:** the Day 12 libraries aren't on the Pico. Run `./let-it-glow/day12/teach.sh --from 14`.
-4. **`mpremote` can't get in through the Flipper:** the scroller keeps GP0 and GP1 for itself, even if your `boot.py` puts the REPL there. Use the Pico's own USB.
+4. **"No answer" from `lights.js` but `say.js` works:** the Pico has the old `scroller.py`, from before the lights. Copy this one on again (step 1).
+5. **"No answer" with the Pico's USB plugged in:** any `mpremote` command, even `ls`, stops `main.py`. Restart it with `.venv/bin/python -m mpremote reset`, or unplug and replug, and leave `mpremote` alone after that.
+6. **`mpremote` can't get in through the Flipper:** the scroller keeps GP0 and GP1 for itself, even if your `boot.py` puts the REPL there. Use the Pico's own USB.
 
 **Take `main.py` off before you start another project:** `.venv/bin/python -m mpremote rm :main.py`

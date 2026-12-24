@@ -17,7 +17,7 @@ The Pi Hut's [Let it Glow](https://thepihut.com/pages/maker-advent-2023-guides) 
 | [11](day11/README.md) | Merry Membrane | 1×4 membrane keypad |
 | [12](day12/README.md) | Dazzling Displays | 16×2 I2C LCD |
 | [12.5](day12.5/README.md) | Say It on the Screen (bonus) | none: type a message, it scrolls on the LCD with `/tree`-style emoticons |
-| [13](day13/README.md) | Say It from a Flipper Zero (bonus) | Flipper Zero, over serial: no computer needed |
+| [13](day13/README.md) | Say It from a Flipper Zero (bonus) | Flipper Zero, over serial: no computer needed, and the strand's lights from the pad |
 | [13.5](day13.5/README.md) | The Flipper as a Keyboard (bonus) | Flipper Zero, over USB: it types the Day 12.5 command |
 
 Run the lessons from the repo root:
