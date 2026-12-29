@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let it Glow: Pico lessons in your browser</title>
+<meta name="description" content="Twelve days of lights and inputs on a Raspberry Pi Pico, step by step, with a simulated Pico in every lesson.">
+<link rel="stylesheet" href="web/style.css">
+<link rel="stylesheet" href="web/lesson.css">
+</head>
+<!-- Built by web/build.py. Do not edit by hand. -->
+<body class="board">
+<main>
+<header class="lesson">
+  <div class="kicker">Raspberry Pi Pico · MicroPython · 15 lessons</div>
+  <h1>Let it Glow</h1>
+  <p class="lede">Twelve days of lights and inputs on a Raspberry Pi Pico, from one LED to a scrolling screen. Each lesson has a working Pico on the page, so you can do it with no kit at all.</p>
+</header>
+<p>These follow The Pi Hut's <a href="https://thepihut.com/pages/maker-advent-2023-guides">Let it Glow Maker Advent Calendar</a>. Read a step, change the code if you like, and press Run. If you have the parts, every lesson also has the wiring and commands for your own Pico. New to this? Start at <a href="let-it-glow/day01/">Day 1</a>.</p>
+<section class="board-group">
+<h2>The twelve days</h2>
+<div class="cards">
+<article class="card">
+  <h3><a href="let-it-glow/day01/">Day 1: Let&#x27;s Get Started</a></h3>
+  <p class="summary">Meet the Pico, flash MicroPython in BOOTSEL mode, and run your first scripts using nothing but the bare board.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>Raspberry Pi Pico H, 2× half-size breadboard, micro-USB cable</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day02/">Day 2: Lighting LEDs</a></h3>
+  <p class="summary">Your first real circuit: an LED and a resistor driven from GP14.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>15 mm diffused red &quot;blocky&quot; LED, 100 Ω resistor, 2× male-to-male jumper wires</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day03/">Day 3: Incredible Inputs</a></h3>
+  <p class="summary">Your first inputs: two buttons tell the Pico what to do with yesterday's LED.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>red and green 12 mm square tactile buttons (with caps), 5× male-to-male jumper wires</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day04/">Day 4: Brilliant Bar Graphs</a></h3>
+  <p class="summary">Five LEDs in one package, and the list that drives them.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>5-segment bar graph display, network resistor, 6× male-to-male jumper wires</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day05/">Day 5: Switch the DIP</a></h3>
+  <p class="summary">Five switches that stay where you put them, driving Day 4's bar graph.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>5-way DIP switch, 5× male-to-male jumper wires</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day06/">Day 6: See the RGB</a></h3>
+  <p class="summary">Two LEDs, any colour you like, each set over a single data wire.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>2× 10 mm RGB addressable LEDs, 6× male-to-male jumper wires</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day07/">Day 7: Time to Slide</a></h3>
+  <p class="summary">An analogue input: slide it, and the RGB LEDs change colour, brightness or speed.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>45 mm slide potentiometer (10 kΩ), slider cap, 3× male-to-male jumper wires</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day08/">Day 8: Rainbow Ring</a></h3>
+  <p class="summary">Twelve addressable LEDs on one data wire. Light them one at a time, in patterns, spinning, bouncing and at random.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>12-LED addressable RGB ring, 3× male-to-male jumper wires</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day09/">Day 9: Ice Cold Coding</a></h3>
+  <p class="summary">The first sensor. It talks to the Pico over I2C, needs a library copied onto the Pico, and hands back its readings in a dictionary. The Day 8 ring shows the temperature.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>DHT20 (AHT20) temperature and humidity sensor, 4× male-to-male jumper wires</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day10/">Day 10: ULTRA Blinky</a></h3>
+  <p class="summary">The Day 8 ring in a floppier shape: 15 addressable LEDs on soft wire. The same code drives it, once the pin and LED count are variables. The Day 7 slider comes back.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>15-LED addressable RGB dot strand (5V, data in, GND; no data out)</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day11/">Day 11: Merry Membrane</a></h3>
+  <p class="summary">Four keys on a sticky, flat pad. Each key is a switch between the keypad's 3.3 V pin and its own GPIO pin, so it reads like the Day 3 buttons. The Day 10 strand stays; the Day 2 block LED comes back.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>1×4 membrane keypad, 5-way extra-long header strip, 5× male-to-male jumper wires</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day12/">Day 12: Dazzling Displays</a></h3>
+  <p class="summary">The last box. Two rows of sixteen characters, on the same two I2C wires as the Day 9 temperature sensor. The Day 10 strand stays; the keypad and block LED come out.</p>
+  <div class="meta"><span class="badge">In your browser</span><span>16×2 LCD with an I2C backpack, 4× male-to-female jumper wires</span></div>
+</article>
+</div>
+</section>
+<section class="board-group">
+<h2>Bonus days</h2>
+<div class="cards">
+<article class="card">
+  <h3><a href="let-it-glow/day12.5/">Day 12.5: Say It on the Screen</a></h3>
+  <p class="summary">Type a message on your computer and it scrolls across the Day 12 LCD, with Christmas emoticons. <code>say.sh</code> asks for the message, saves it on the Pico as <code>message.txt</code> and runs <code>scroller.py</code>, which reads the file and shows it.</p>
+  <div class="meta"><span class="badge">In your browser</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day13/">Day 13: Say It from a Flipper Zero</a></h3>
+  <p class="summary">Day 12.5 without the computer. Build a message on the Flipper, send it down a wire, and it scrolls on the LCD. <code>say.js</code> on the Flipper does <code>say.sh</code>'s job; <code>scroller.py</code> on the Pico is Day 12.5's scroller with an ear on the wire. A second app, <code>lights.js</code>, picks what the strand does, from the pad.</p>
+  <div class="meta"><span class="badge">In your browser</span></div>
+</article>
+<article class="card">
+  <h3><a href="let-it-glow/day13.5/">Day 13.5: The Flipper as a Keyboard</a></h3>
+  <p class="summary">Build a message on the Flipper, as on Day 13, but plug it into your computer instead of the Pico. It pretends to be a USB keyboard and types Day 12.5's <code>say.sh</code> command into your terminal.</p>
+  <div class="meta"><span class="badge draft">Real kit only</span></div>
+</article>
+</div>
+</section>
+<p class="credit">The scripts, the terminal lessons and the wiring notes are in <a href="https://github.com/abuxton/pihut-advent">the repository</a>.</p>
+<p class="credit">The Pico on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running MicroPython 1.20. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/pihut-advent/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+</main>
+</body>
+</html>

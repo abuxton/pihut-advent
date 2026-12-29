@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 · Incredible Inputs</title>
+<meta name="description" content="Your first inputs: two buttons tell the Pico what to do with yesterday&#x27;s LED.">
+<link rel="stylesheet" href="../../web/style.css">
+<link rel="stylesheet" href="../../web/lesson.css">
+<link rel="stylesheet" href="../../web/player/built/player.css">
+</head>
+<!-- Built by web/build.py. Do not edit by hand. -->
+<body class="lesson" data-mode="sim">
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../">Let it Glow</a> · Day 3</div>
+  <h1>Incredible Inputs</h1>
+  <p class="lede">Your first inputs: two buttons tell the Pico what to do with yesterday's LED.</p>
+  <p class="facts"><strong>Box:</strong> red and green 12 mm square tactile buttons (with caps), 5× male-to-male jumper wires<br><strong>Guide:</strong> <a href="https://thepihut.com/blogs/raspberry-pi-tutorials/let-it-glow-maker-advent-calendar-day-3-incredible-inputs">The Pi Hut – Day 3</a></p>
+</header>
+
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Pico</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/pihut-advent">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./let-it-glow/day03/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Pico.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" data-in="both">
+<h2>What's in box #3</h2>
+
+<p>A red and a green 12 mm square tactile button (with caps) and five male-to-male jumper wires. Keep yesterday's LED circuit on GP14 in place: today uses it again.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Inputs vs outputs</h2>
+
+<p>On Day 2 GP14 was an OUTPUT: the Pico set the voltage to light the LED. Today GP2 and GP3 are INPUTS: the Pico reads the voltage that's already there. A reading of 1 means about 3.3 V (HIGH) and 0 means about 0 V (LOW).</p>
+</section>
+<section class="step" data-in="both">
+<h2>How a tactile button is wired inside</h2>
+
+<p>A tactile button has four legs in two pairs. Each pair is always joined inside. Pressing the button joins the two pairs together. That's why the button straddles the centre gap of the breadboard: the gap keeps the pairs apart, so the button only connects when pressed. Turned the wrong way, it acts as if it's always pressed.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Floating pins and pull-down resistors</h2>
+
+<p>An input pin that's connected to nothing is 'floating'. It picks up stray electrical noise and reads 0 or 1 at random. To fix that, the Pico has a weak resistor inside each pin that can gently pull it to GND (a pull-down) or to 3.3 V (a pull-up). Today we use Pin.PULL_DOWN: the pin reads 0 until the button connects it to the 3.3 V rail, and then it reads 1. The connection to 3.3 V wins easily over the weak pull-down.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Pins for today</h2>
+
+<p>3V3 OUT is physical pin 36. It feeds the red (+) rail. GP2 is physical pin 4 (red button) and GP3 is physical pin 5 (green button). GP14, physical pin 19, is still yesterday's LED. Check them on <a href="https://pico.pinout.xyz">https://pico.pinout.xyz</a>. Careful: pin 36 is 3V3 OUT, but pin 39 (VSYS) and pin 40 (VBUS) carry up to 5 V. Don't use those.</p>
+</section>
+<section class="step" data-in="sim">
+<h2>The circuit is ready</h2>
+
+<p>The Pico on this page is already wired up, on the same pins as the real thing. Trace each wire from its pin to its part before you go on.</p><details><summary>How to build it on a real breadboard</summary><ol class="steps"><li><strong>Unplug the Pico</strong><p>Disconnect USB before adding anything. Check yesterday's LED and resistor are still wired to GP14 and GND.</p></li><li><strong>Power the rail</strong><p>Jumper from 3V3 OUT (physical pin 36) to the top red (+) rail of the breadboard. Every button will take its 3.3 V from this rail.</p></li><li><strong>Place the buttons</strong><p>Push both buttons in so they straddle the centre gap, with the green on the LEFT and the red on the RIGHT, some way from the Pico. They're stiff, so press firmly and evenly. Press the caps on.</p></li><li><strong>Wire the buttons</strong><p>For each button: a jumper from its top-left leg's lane to the red (+) rail.<br>
+Then from the bottom-right leg's lane: the green (left) button to GP3 (physical pin 5), and the red (right) button to GP2 (physical pin 4).<br>
+Bottom-right and top-left are diagonally opposite, so they're on different internal pairs. That's the pair the press joins.</p></li><li><strong>Check before you power up</strong><p>Trace each path: rail -&gt; button -&gt; GP pin. Nothing from the rail should go straight to a GP pin without a button in between. Nothing should touch GND except the LED's cathode jumper. Happy? Plug the USB cable back in.</p></li></ol></details>
+</section>
+<section class="step" data-in="real">
+<h2>Unplug the Pico</h2>
+
+<p>Disconnect USB before adding anything. Check yesterday's LED and resistor are still wired to GP14 and GND.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Power the rail</h2>
+
+<p>Jumper from 3V3 OUT (physical pin 36) to the top red (+) rail of the breadboard. Every button will take its 3.3 V from this rail.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Place the buttons</h2>
+
+<p>Push both buttons in so they straddle the centre gap, with the green on the LEFT and the red on the RIGHT, some way from the Pico. They're stiff, so press firmly and evenly. Press the caps on.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Wire the buttons</h2>
+
+<p>For each button: a jumper from its top-left leg's lane to the red (+) rail.<br>
+Then from the bottom-right leg's lane: the green (left) button to GP3 (physical pin 5), and the red (right) button to GP2 (physical pin 4).<br>
+Bottom-right and top-left are diagonally opposite, so they're on different internal pairs. That's the pair the press joins.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Check before you power up</h2>
+
+<p>Trace each path: rail -&gt; button -&gt; GP pin. Nothing from the rail should go straight to a GP pin without a button in between. Nothing should touch GND except the LED's cathode jumper. Happy? Plug the USB cable back in.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Is the Pico there?</h2>
+
+<p>mpremote lists the USB serial devices it can see.</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote connect list</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Test the inputs before writing a program</h2>
+
+<p>Hold down the RED button, then run this. This reads both pins once. Expect GP2 = 1 and GP3 = 0. Try again holding green and you should get the opposite. If a pin reads 1 with nothing pressed, that button is in sideways or a wire is on the wrong leg.</p><div class="code" data-in="sim" data-name="a few lines of Python"><div class="code-bar"><span>a few lines of Python</span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="a few lines of Python">
+from machine import Pin
+r=Pin(2,Pin.IN,Pin.PULL_DOWN)
+g=Pin(3,Pin.IN,Pin.PULL_DOWN)
+print(&#x27;GP2 red =&#x27;, r.value(), &#x27; GP3 green =&#x27;, g.value())</textarea></div><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote exec &quot;from machine import Pin; r=Pin(2,Pin.IN,Pin.PULL_DOWN); g=Pin(3,Pin.IN,Pin.PULL_DOWN); print(&#x27;GP2 red =&#x27;, r.value(), &#x27; GP3 green =&#x27;, g.value())&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 1: read the red button</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Pin(2, Pin.IN, Pin.PULL_DOWN) makes GP2 an input with the pull-down on. 'if ... == 1:' runs its indented block only when the test is true. Note the double == : it means 'is equal to', while a single = stores a value.</p><div class="code" data-in="sim" data-name="01_red_button.py"><div class="code-bar"><span><a href="01_red_button.py">01_red_button.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="15" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="01_red_button.py">
+# Activity 1 – read the red button (Ctrl+C to stop)
+# Wiring: 3V3 OUT (physical pin 36) -&gt; red rail -&gt; one leg of each button
+#         red button&#x27;s opposite leg -&gt; GP2 (physical pin 4)
+from machine import Pin
+import time
+
+# Pin.IN makes GP2 an input. PULL_DOWN uses a resistor inside the Pico to hold
+# the pin LOW (0) until the button connects it to 3.3 V (1).
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+while True:
+    if redbutton.value() == 1:    # 1 = pressed
+        print(&quot;Red button pressed&quot;)
+    time.sleep(0.2)               # short delay, so one press isn&#x27;t printed dozens of times
+</textarea></div><div data-in="real"><details><summary>Read 01_red_button.py first</summary><pre># Activity 1 – read the red button (Ctrl+C to stop)
+# Wiring: 3V3 OUT (physical pin 36) -&gt; red rail -&gt; one leg of each button
+#         red button&#x27;s opposite leg -&gt; GP2 (physical pin 4)
+from machine import Pin
+import time
+
+# Pin.IN makes GP2 an input. PULL_DOWN uses a resistor inside the Pico to hold
+# the pin LOW (0) until the button connects it to 3.3 V (1).
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+while True:
+    if redbutton.value() == 1:    # 1 = pressed
+        print(&quot;Red button pressed&quot;)
+    time.sleep(0.2)               # short delay, so one press isn&#x27;t printed dozens of times
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day03/01_red_button.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 2: both buttons</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Two separate if statements, each checked every time round the loop. Press both at once and you get both messages.</p><div class="code" data-in="sim" data-name="02_both_buttons.py"><div class="code-bar"><span><a href="02_both_buttons.py">02_both_buttons.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="15" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="02_both_buttons.py">
+# Activity 2 – read both buttons (Ctrl+C to stop)
+# Red button -&gt; GP2 (physical pin 4), green button -&gt; GP3 (physical pin 5)
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+greenbutton = Pin(3, Pin.IN, Pin.PULL_DOWN)
+
+while True:
+    if redbutton.value() == 1:
+        print(&quot;Red button pressed&quot;)
+    if greenbutton.value() == 1:  # a second, separate if: both can be true at once
+        print(&quot;Green button pressed&quot;)
+    time.sleep(0.2)
+</textarea></div><div data-in="real"><details><summary>Read 02_both_buttons.py first</summary><pre># Activity 2 – read both buttons (Ctrl+C to stop)
+# Red button -&gt; GP2 (physical pin 4), green button -&gt; GP3 (physical pin 5)
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+greenbutton = Pin(3, Pin.IN, Pin.PULL_DOWN)
+
+while True:
+    if redbutton.value() == 1:
+        print(&quot;Red button pressed&quot;)
+    if greenbutton.value() == 1:  # a second, separate if: both can be true at once
+        print(&quot;Green button pressed&quot;)
+    time.sleep(0.2)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day03/02_both_buttons.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 3: buttons control the LED</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Inputs and outputs together: green sets GP14 HIGH, red sets it LOW. Nothing is pressed? Then neither if runs and the LED stays as it was.</p><div class="code" data-in="sim" data-name="03_led_on_off.py"><div class="code-bar"><span><a href="03_led_on_off.py">03_led_on_off.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="03_led_on_off.py">
+# Activity 3 – green button turns the LED on, red turns it off (Ctrl+C to stop)
+# The LED is still on GP14 from Day 2.
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+greenbutton = Pin(3, Pin.IN, Pin.PULL_DOWN)
+redled = Pin(14, Pin.OUT)
+
+while True:
+    if greenbutton.value() == 1:
+        redled.value(1)           # on
+    if redbutton.value() == 1:
+        redled.value(0)           # off
+    time.sleep(0.2)
+</textarea></div><div data-in="real"><details><summary>Read 03_led_on_off.py first</summary><pre># Activity 3 – green button turns the LED on, red turns it off (Ctrl+C to stop)
+# The LED is still on GP14 from Day 2.
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+greenbutton = Pin(3, Pin.IN, Pin.PULL_DOWN)
+redled = Pin(14, Pin.OUT)
+
+while True:
+    if greenbutton.value() == 1:
+        redled.value(1)           # on
+    if redbutton.value() == 1:
+        redled.value(0)           # off
+    time.sleep(0.2)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day03/03_led_on_off.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 4: toggle with one button</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>toggle() flips an output: on becomes off and off becomes on. Tap the red button. Now HOLD it: the LED flickers, because every 0.2 s the loop sees it's still pressed and toggles again. Keep that in mind for the first extra.</p><div class="code" data-in="sim" data-name="04_toggle.py"><div class="code-bar"><span><a href="04_toggle.py">04_toggle.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="04_toggle.py">
+# Activity 4 – one button toggles the LED (Ctrl+C to stop)
+# Try holding the button down: the LED flickers, because every 0.2 s the loop
+# sees &quot;still pressed&quot; and toggles again. Extra 07 fixes that.
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+redled = Pin(14, Pin.OUT)
+
+while True:
+    if redbutton.value() == 1:
+        redled.toggle()           # on becomes off, off becomes on
+    time.sleep(0.2)
+</textarea></div><div data-in="real"><details><summary>Read 04_toggle.py first</summary><pre># Activity 4 – one button toggles the LED (Ctrl+C to stop)
+# Try holding the button down: the LED flickers, because every 0.2 s the loop
+# sees &quot;still pressed&quot; and toggles again. Extra 07 fixes that.
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+redled = Pin(14, Pin.OUT)
+
+while True:
+    if redbutton.value() == 1:
+        redled.toggle()           # on becomes off, off becomes on
+    time.sleep(0.2)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day03/04_toggle.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 5: a counter</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>count is a variable that keeps its value between loops. count = count + 1 means 'work out count plus one, then store that in count'. Green counts up, red counts down, and negative numbers are fine.</p><div class="code" data-in="sim" data-name="05_counter.py"><div class="code-bar"><span><a href="05_counter.py">05_counter.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="18" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="05_counter.py">
+# Activity 5 – count up with green, down with red (Ctrl+C to stop)
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+greenbutton = Pin(3, Pin.IN, Pin.PULL_DOWN)
+
+count = 0                         # a variable that remembers a number between loops
+
+while True:
+    if greenbutton.value() == 1:
+        count = count + 1         # take the old value, add 1, store it back
+        print(count)
+    if redbutton.value() == 1:
+        count = count - 1
+        print(count)
+    time.sleep(0.2)
+</textarea></div><div data-in="real"><details><summary>Read 05_counter.py first</summary><pre># Activity 5 – count up with green, down with red (Ctrl+C to stop)
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+greenbutton = Pin(3, Pin.IN, Pin.PULL_DOWN)
+
+count = 0                         # a variable that remembers a number between loops
+
+while True:
+    if greenbutton.value() == 1:
+        count = count + 1         # take the old value, add 1, store it back
+        print(count)
+    if redbutton.value() == 1:
+        count = count - 1
+        print(count)
+    time.sleep(0.2)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day03/05_counter.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 6: blinky counter</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>The LED goes off at the top of every loop and on whenever a press is counted. So each count shows as a 0.2 s blink: feedback from the LED as well as the screen.</p><div class="code" data-in="sim" data-name="06_blinky_counter.py"><div class="code-bar"><span><a href="06_blinky_counter.py">06_blinky_counter.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="22" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="06_blinky_counter.py">
+# Activity 6 – the counter, with an LED blink on every press (Ctrl+C to stop)
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+greenbutton = Pin(3, Pin.IN, Pin.PULL_DOWN)
+redled = Pin(14, Pin.OUT)
+
+count = 0
+
+while True:
+    redled.value(0)               # off at the start of every loop...
+    if greenbutton.value() == 1:
+        count = count + 1
+        print(count)
+        redled.value(1)           # ...on for this loop if a button was pressed
+    if redbutton.value() == 1:
+        count = count - 1
+        print(count)
+        redled.value(1)
+    time.sleep(0.2)               # so a press shows as a 0.2 s blink
+</textarea></div><div data-in="real"><details><summary>Read 06_blinky_counter.py first</summary><pre># Activity 6 – the counter, with an LED blink on every press (Ctrl+C to stop)
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+greenbutton = Pin(3, Pin.IN, Pin.PULL_DOWN)
+redled = Pin(14, Pin.OUT)
+
+count = 0
+
+while True:
+    redled.value(0)               # off at the start of every loop...
+    if greenbutton.value() == 1:
+        count = count + 1
+        print(count)
+        redled.value(1)           # ...on for this loop if a button was pressed
+    if redbutton.value() == 1:
+        count = count - 1
+        print(count)
+        redled.value(1)
+    time.sleep(0.2)               # so a press shows as a 0.2 s blink
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day03/06_blinky_counter.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: a clean toggle, once per press</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Fixes Activity 4's flicker. Instead of 'is it pressed?' it asks 'has it JUST been pressed?' by remembering the last reading and looking for a change from 0 to 1. That change is called a rising edge. It checks every 20 ms, which also ignores contact 'bounce': the few milliseconds of 0-1-0-1 flicker as the metal contacts meet. Hold the button as long as you like: one press, one toggle.</p><div class="code" data-in="sim" data-name="07_clean_toggle.py"><div class="code-bar"><span><a href="07_clean_toggle.py">07_clean_toggle.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="07_clean_toggle.py">
+# Extra – a toggle that fires once per press, however long you hold it (Ctrl+C to stop)
+# Instead of asking &quot;is it pressed?&quot;, ask &quot;has it JUST been pressed?&quot;: was it 0
+# last time and 1 now? That change is called an edge.
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+redled = Pin(14, Pin.OUT)
+
+last = 0
+presses = 0
+
+try:
+    while True:
+        now = redbutton.value()
+        if now == 1 and last == 0:    # rising edge: the moment it goes down
+            redled.toggle()
+            presses += 1
+            print(&quot;Press&quot;, presses, &quot;LED&quot;, &quot;on&quot; if redled.value() else &quot;off&quot;)
+        last = now
+        # A button&#x27;s metal contacts bounce for a few ms when pressed, flickering
+        # 0-1-0-1. Checking every 20 ms is slow enough to ignore that (&quot;debounce&quot;)
+        # and fast enough to feel instant.
+        time.sleep_ms(20)
+except KeyboardInterrupt:
+    redled.value(0)
+    print(&quot;Stopped, LED off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 07_clean_toggle.py first</summary><pre># Extra – a toggle that fires once per press, however long you hold it (Ctrl+C to stop)
+# Instead of asking &quot;is it pressed?&quot;, ask &quot;has it JUST been pressed?&quot;: was it 0
+# last time and 1 now? That change is called an edge.
+from machine import Pin
+import time
+
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+redled = Pin(14, Pin.OUT)
+
+last = 0
+presses = 0
+
+try:
+    while True:
+        now = redbutton.value()
+        if now == 1 and last == 0:    # rising edge: the moment it goes down
+            redled.toggle()
+            presses += 1
+            print(&quot;Press&quot;, presses, &quot;LED&quot;, &quot;on&quot; if redled.value() else &quot;off&quot;)
+        last = now
+        # A button&#x27;s metal contacts bounce for a few ms when pressed, flickering
+        # 0-1-0-1. Checking every 20 ms is slow enough to ignore that (&quot;debounce&quot;)
+        # and fast enough to feel instant.
+        time.sleep_ms(20)
+except KeyboardInterrupt:
+    redled.value(0)
+    print(&quot;Stopped, LED off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day03/07_clean_toggle.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: two-player reaction game</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Grab a friend: red player and green player. After a random 2 to 5 seconds the LED lights, and the first to press wins. Press too early and the other player gets the point. New ideas: the random module, time.ticks_ms() for timing in milliseconds, and a function that returns a value.</p><div class="code" data-in="sim" data-name="08_reaction_game.py"><div class="code-bar"><span><a href="08_reaction_game.py">08_reaction_game.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="08_reaction_game.py">
+# Extra – two-player reaction game (Ctrl+C to stop)
+# Wait for the LED. First to press their button after it lights wins.
+# Press before it lights and you lose the round.
+from machine import Pin
+import time
+import random
+
+red = Pin(2, Pin.IN, Pin.PULL_DOWN)
+green = Pin(3, Pin.IN, Pin.PULL_DOWN)
+led = Pin(14, Pin.OUT)
+score = {&quot;Red&quot;: 0, &quot;Green&quot;: 0}
+
+def pressed():
+    # Returns the name of whoever is pressing, or None
+    if red.value():
+        return &quot;Red&quot;
+    if green.value():
+        return &quot;Green&quot;
+    return None
+
+try:
+    while True:
+        led.value(0)
+        while pressed():                      # wait until both buttons are released
+            time.sleep_ms(10)
+        print(&quot;\nGet ready...&quot;)
+        wait_until = time.ticks_add(time.ticks_ms(), random.randint(2000, 5000))
+        cheat = None
+        while time.ticks_diff(wait_until, time.ticks_ms()) &gt; 0:
+            cheat = pressed()
+            if cheat:
+                break
+            time.sleep_ms(1)
+        if cheat:
+            other = &quot;Green&quot; if cheat == &quot;Red&quot; else &quot;Red&quot;
+            print(cheat, &quot;jumped the gun!&quot;, other, &quot;wins the round.&quot;)
+            score[other] += 1
+        else:
+            led.value(1)
+            start = time.ticks_ms()           # ticks_ms: a millisecond clock
+            winner = None
+            while not winner:
+                winner = pressed()
+            ms = time.ticks_diff(time.ticks_ms(), start)
+            print(winner, &quot;wins in&quot;, ms, &quot;ms&quot;)
+            score[winner] += 1
+        print(&quot;Score  Red&quot;, score[&quot;Red&quot;], &quot; Green&quot;, score[&quot;Green&quot;])
+        time.sleep(2)
+except KeyboardInterrupt:
+    led.value(0)
+    print(&quot;Game over. Final score  Red&quot;, score[&quot;Red&quot;], &quot; Green&quot;, score[&quot;Green&quot;])
+</textarea></div><div data-in="real"><details><summary>Read 08_reaction_game.py first</summary><pre># Extra – two-player reaction game (Ctrl+C to stop)
+# Wait for the LED. First to press their button after it lights wins.
+# Press before it lights and you lose the round.
+from machine import Pin
+import time
+import random
+
+red = Pin(2, Pin.IN, Pin.PULL_DOWN)
+green = Pin(3, Pin.IN, Pin.PULL_DOWN)
+led = Pin(14, Pin.OUT)
+score = {&quot;Red&quot;: 0, &quot;Green&quot;: 0}
+
+def pressed():
+    # Returns the name of whoever is pressing, or None
+    if red.value():
+        return &quot;Red&quot;
+    if green.value():
+        return &quot;Green&quot;
+    return None
+
+try:
+    while True:
+        led.value(0)
+        while pressed():                      # wait until both buttons are released
+            time.sleep_ms(10)
+        print(&quot;\nGet ready...&quot;)
+        wait_until = time.ticks_add(time.ticks_ms(), random.randint(2000, 5000))
+        cheat = None
+        while time.ticks_diff(wait_until, time.ticks_ms()) &gt; 0:
+            cheat = pressed()
+            if cheat:
+                break
+            time.sleep_ms(1)
+        if cheat:
+            other = &quot;Green&quot; if cheat == &quot;Red&quot; else &quot;Red&quot;
+            print(cheat, &quot;jumped the gun!&quot;, other, &quot;wins the round.&quot;)
+            score[other] += 1
+        else:
+            led.value(1)
+            start = time.ticks_ms()           # ticks_ms: a millisecond clock
+            winner = None
+            while not winner:
+                winner = pressed()
+            ms = time.ticks_diff(time.ticks_ms(), start)
+            print(winner, &quot;wins in&quot;, ms, &quot;ms&quot;)
+            score[winner] += 1
+        print(&quot;Score  Red&quot;, score[&quot;Red&quot;], &quot; Green&quot;, score[&quot;Green&quot;])
+        time.sleep(2)
+except KeyboardInterrupt:
+    led.value(0)
+    print(&quot;Game over. Final score  Red&quot;, score[&quot;Red&quot;], &quot; Green&quot;, score[&quot;Green&quot;])
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day03/08_reaction_game.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Turn everything off</h2>
+
+<p>Outputs keep their last state after a program stops. This sets the LEDs LOW. Inputs need no tidying.</p><div class="code" data-in="sim" data-name="a few lines of Python"><div class="code-bar"><span>a few lines of Python</span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="a few lines of Python">
+from machine import Pin
+Pin(14, Pin.OUT).value(0)
+Pin(25, Pin.OUT).value(0)
+print(&#x27;All off&#x27;)</textarea></div><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote exec &quot;from machine import Pin; Pin(14, Pin.OUT).value(0); Pin(25, Pin.OUT).value(0); print(&#x27;All off&#x27;)&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>If a button doesn't work</h2>
+
+<p>1) Reads 1 all the time: the button is rotated 90 degrees, so its joined legs cross the gap. Turn it a quarter turn. Or a jumper is on a leg of the wrong pair: use the diagonally opposite leg.  2) Never reads 1: the rail isn't connected to 3V3 OUT (pin 36), or a jumper isn't in the button's lane.  3) Swapped colours: GP2 and GP3 jumpers are the wrong way round.  4) The button pops out: press it in firmly or move it along the breadboard.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Day 3 recap</h2>
+
+<p>You learned about inputs versus outputs, how tactile buttons are wired inside, the 3.3 V rail, and floating pins fixed with pull-down resistors. In code you used Pin.IN with Pin.PULL_DOWN, if statements and ==, toggle(), and a counter variable. In the extras you met edge detection, debouncing, random and ticks_ms. LEAVE THE CIRCUIT IN PLACE: Day 4 builds on it.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Pico"><div id="pico"></div></aside>
+</div>
+<p class="credit"><a href="https://github.com/abuxton/pihut-advent/tree/main/let-it-glow/day03">This day's scripts, notes and terminal lesson</a> are on GitHub.</p>
+<p class="credit">The Pico on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running MicroPython 1.20. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/pihut-advent/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+<nav class="course"><a href="../day02/">Day 2: Lighting LEDs</a><a href="../../">All days</a><a href="../day04/">Day 4: Brilliant Bar Graphs</a></nav>
+</main>
+<script type="application/json" id="circuit">{"parts": [{"type": "button", "id": "red", "x": 120, "y": 10, "gpio": 2, "colour": "red", "label": "Red"}, {"type": "button", "id": "green", "x": 120, "y": 110, "gpio": 3, "colour": "green", "label": "Green"}, {"type": "led", "id": "led", "x": 90, "y": 285, "gpio": 14}], "wires": [[36, "red.V"], [4, "red.P"], [5, "green.P"], [36, "green.V"], [18, "led.C"], [19, "led.A"]]}</script>
+<script type="module" src="../../web/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 10 · ULTRA Blinky</title>
+<meta name="description" content="The Day 8 ring in a floppier shape: 15 addressable LEDs on soft wire. The same code drives it, once the pin and LED count are variables. The Day 7 slider comes back.">
+<link rel="stylesheet" href="../../web/style.css">
+<link rel="stylesheet" href="../../web/lesson.css">
+<link rel="stylesheet" href="../../web/player/built/player.css">
+</head>
+<!-- Built by web/build.py. Do not edit by hand. -->
+<body class="lesson" data-mode="sim">
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../">Let it Glow</a> · Day 10</div>
+  <h1>ULTRA Blinky</h1>
+  <p class="lede">The Day 8 ring in a floppier shape: 15 addressable LEDs on soft wire. The same code drives it, once the pin and LED count are variables. The Day 7 slider comes back.</p>
+  <p class="facts"><strong>Box:</strong> 15-LED addressable RGB dot strand (5V, data in, GND; no data out)<br><strong>Guide:</strong> <a href="https://thepihut.com/blogs/raspberry-pi-tutorials/let-it-glow-maker-advent-calendar-day-10-ultra-blinky">The Pi Hut – Day 10</a></p>
+</header>
+<div class="warn"><strong>Warning:</strong> some activities have fast flashing or moving lights, which may not be suitable for people with photosensitive epilepsy.</div>
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Pico</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/pihut-advent">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./let-it-glow/day10/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Pico.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" data-in="both">
+<h2>What's in box #10</h2>
+
+<p>A strand of 15 addressable RGB LEDs on soft wire, each inside a little white blob, with three jumper-ended wires: 5V, data in and GND. There's no data-out wire, so nothing chains after it. It's the Day 8 ring in a floppier shape, and the most Christmassy thing in the calendar so far.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Same LEDs, same code</h2>
+
+<p>The strand works exactly like the ring: NeoPixel(Pin(2), 15) and strand[0] to strand[14]. So Day 8's programs run on it, as long as every 12 becomes 15. Today's first lesson is to stop typing 12 everywhere: put the pin, the LED count and the colour in variables at the top, and change them in one place.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Colour order</h2>
+
+<p>Each LED takes three bytes, but not every strand wants them in the same order. The neopixel module assumes green, red, blue, which suits the ring. The Pi Hut warns some strands are different, and mine was: BLUE, green, red. strand.ORDER says where red, green and blue go on the wire, counting from 0, so mine needs ORDER = (2, 1, 0, 3). The scripts have that line. 00_colour_order.py finds yours: it lights one LED per byte, and you read off the colours.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Stopping a script: BOOTSEL or Ctrl+C</h2>
+
+<p>Most of today's scripts loop forever. Ctrl+C in the terminal stops them, and so does the BOOTSEL button on the Pico itself, which Day 1 showed can be read with rp2.bootsel_button(). Each looping script waits with pause() instead of time.sleep(): it checks the button every 10 ms while it waits, and a press stops the script exactly like Ctrl+C, so the strand is switched off on the way out. Only press BOOTSEL while a script is running: held while you plug the Pico in, it starts the Pico in firmware mode instead.</p>
+</section>
+<section class="step" data-in="sim">
+<h2>The circuit is ready</h2>
+
+<p>The Pico on this page is already wired up, on the same pins as the real thing. Trace each wire from its pin to its part before you go on.</p><details><summary>How to build it on a real breadboard</summary><ol class="steps"><li><strong>Unplug the Pico</strong><p>Disconnect USB before changing anything.</p></li><li><strong>Start fresh</strong><p>The guide clears the board today. Take out the ring, the DHT20 sensor and every wire, including the two rail wires from Day 6. Only the Pico stays. Keep the sensor and ring somewhere safe.</p></li><li><strong>Find the striped wire</strong><p>One of the strand's three wires has dashes along it. That's 5V, and it matters: get this one wrong and you can damage the strand. The other two (data in, then GND) are stuck together.</p></li><li><strong>Wire the strand</strong><p>Put the striped wire in the breadboard on the left, then the other two to its right with a gap in between. Then, with jumper wires:<br>
+Striped (5V) -&gt; VBUS (physical pin 40).<br>
+Middle (data in) -&gt; GP2 (physical pin 4).<br>
+Right (GND) -&gt; GND (physical pin 3).</p></li><li><strong>Put the slider back</strong><p>Same place and pins as Day 7.<br>
+Single front leg -&gt; GND (physical pin 28).<br>
+Top-left leg -&gt; 3V3 OUT (physical pin 36).<br>
+Top-right leg -&gt; GP28 / ADC2 (physical pin 34).</p></li><li><strong>Check before you power up</strong><p>The striped wire goes to pin 40, and nowhere else. The slider takes 3.3 V from pin 36, never 5 V. Nothing else is on the board. Happy? Plug the USB cable back in.</p></li></ol></details>
+</section>
+<section class="step" data-in="real">
+<h2>Unplug the Pico</h2>
+
+<p>Disconnect USB before changing anything.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Start fresh</h2>
+
+<p>The guide clears the board today. Take out the ring, the DHT20 sensor and every wire, including the two rail wires from Day 6. Only the Pico stays. Keep the sensor and ring somewhere safe.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Find the striped wire</h2>
+
+<p>One of the strand's three wires has dashes along it. That's 5V, and it matters: get this one wrong and you can damage the strand. The other two (data in, then GND) are stuck together.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Wire the strand</h2>
+
+<p>Put the striped wire in the breadboard on the left, then the other two to its right with a gap in between. Then, with jumper wires:<br>
+Striped (5V) -&gt; VBUS (physical pin 40).<br>
+Middle (data in) -&gt; GP2 (physical pin 4).<br>
+Right (GND) -&gt; GND (physical pin 3).</p>
+</section>
+<section class="step" data-in="real">
+<h2>Put the slider back</h2>
+
+<p>Same place and pins as Day 7.<br>
+Single front leg -&gt; GND (physical pin 28).<br>
+Top-left leg -&gt; 3V3 OUT (physical pin 36).<br>
+Top-right leg -&gt; GP28 / ADC2 (physical pin 34).</p>
+</section>
+<section class="step" data-in="real">
+<h2>Check before you power up</h2>
+
+<p>The striped wire goes to pin 40, and nowhere else. The slider takes 3.3 V from pin 36, never 5 V. Nothing else is on the board. Happy? Plug the USB cable back in.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Is the Pico there?</h2>
+
+<p>mpremote lists the USB serial devices it can see.</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote connect list</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Find your strand's colour order</h2>
+
+<p>ORDER (0, 1, 2, 3) sends the bytes exactly as given, so the first three LEDs each show what your strand does with one byte. Note their colours. ORDER is (where red is, where green is, where blue is, 3), counting from 0: blue, green, red gives (2, 1, 0, 3), the line already in today's scripts. Green, red, blue means delete that line: the default is right for you.</p><div class="code" data-in="sim" data-name="00_colour_order.py"><div class="code-bar"><span><a href="00_colour_order.py">00_colour_order.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="20" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="00_colour_order.py">
+# Find your strand&#x27;s colour order: lights the first three LEDs, one per wire byte
+# ORDER = (0, 1, 2, 3) sends the three numbers in the order you give them, so:
+#   LED 1 shows what the strand does with the 1st byte,
+#   LED 2 the 2nd byte, LED 3 the 3rd byte.
+# Note each LED&#x27;s colour, then set ORDER in the other scripts to
+#   (position of red, position of green, position of blue, 3), counting from 0.
+# e.g. LED colours blue, red, green -&gt; red is 1, green is 2, blue is 0 -&gt; (1, 2, 0, 3)
+# Wiring: striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+from machine import Pin
+from neopixel import NeoPixel
+
+strand = NeoPixel(Pin(2), 15)
+strand.ORDER = (0, 1, 2, 3)   # no reordering: raw wire order
+strand.fill((0, 0, 0))
+strand[0] = (30, 0, 0)        # 1st byte only
+strand[1] = (0, 30, 0)        # 2nd byte only
+strand[2] = (0, 0, 30)        # 3rd byte only
+strand.write()
+print(&quot;LED 1 = 1st byte, LED 2 = 2nd byte, LED 3 = 3rd byte. What colours are they?&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 00_colour_order.py first</summary><pre># Find your strand&#x27;s colour order: lights the first three LEDs, one per wire byte
+# ORDER = (0, 1, 2, 3) sends the three numbers in the order you give them, so:
+#   LED 1 shows what the strand does with the 1st byte,
+#   LED 2 the 2nd byte, LED 3 the 3rd byte.
+# Note each LED&#x27;s colour, then set ORDER in the other scripts to
+#   (position of red, position of green, position of blue, 3), counting from 0.
+# e.g. LED colours blue, red, green -&gt; red is 1, green is 2, blue is 0 -&gt; (1, 2, 0, 3)
+# Wiring: striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+from machine import Pin
+from neopixel import NeoPixel
+
+strand = NeoPixel(Pin(2), 15)
+strand.ORDER = (0, 1, 2, 3)   # no reordering: raw wire order
+strand.fill((0, 0, 0))
+strand[0] = (30, 0, 0)        # 1st byte only
+strand[1] = (0, 30, 0)        # 2nd byte only
+strand[2] = (0, 0, 30)        # 3rd byte only
+strand.write()
+print(&quot;LED 1 = 1st byte, LED 2 = 2nd byte, LED 3 = 3rd byte. What colours are they?&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day10/00_colour_order.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 1: strand test</h2>
+
+<p>All 15 LEDs red for ten seconds. All red? Carry on. Another colour? Your ORDER line needs changing in every script: go back a step. Some dark? Check the three strand wires.</p><div class="code" data-in="sim" data-name="01_strand_test.py"><div class="code-bar"><span><a href="01_strand_test.py">01_strand_test.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="19" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="01_strand_test.py">
+# Guide 1 – simple strand test: all 15 red for 10 seconds
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import time
+
+strand = NeoPixel(Pin(2), 15)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+strand.fill((50, 0, 0))
+strand.write()
+print(&quot;All 15 should be red. Not red? Run 00_colour_order.py.&quot;)
+time.sleep(10)
+strand.fill((0, 0, 0))
+strand.write()
+print(&quot;Off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 01_strand_test.py first</summary><pre># Guide 1 – simple strand test: all 15 red for 10 seconds
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import time
+
+strand = NeoPixel(Pin(2), 15)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+strand.fill((50, 0, 0))
+strand.write()
+print(&quot;All 15 should be red. Not red? Run 00_colour_order.py.&quot;)
+time.sleep(10)
+strand.fill((0, 0, 0))
+strand.write()
+print(&quot;Off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day10/01_strand_test.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 2: re-using Day 8's bounce</h2>
+<p class="hints"><span class="flash">Flashing lights</span><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>Day 8's bouncing light, with GPIOnumber, LEDcount and mycolour as variables. Every range() uses LEDcount, so the same code runs on the ring by changing two numbers.</p><div class="code" data-in="sim" data-name="02_bounce_variables.py"><div class="code-bar"><span><a href="02_bounce_variables.py">02_bounce_variables.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="02_bounce_variables.py">
+# Guide 2 – Day 8&#x27;s bounce, re-used with variables (FAST, BOOTSEL or Ctrl+C to stop)
+# The pin, the LED count and the colour are set once, at the top. Change
+# LEDcount to 12 and GPIOnumber to the ring&#x27;s pin, and it runs on the ring.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+GPIOnumber = 2
+LEDcount = 15
+mycolour = (50, 0, 0)
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+def light(i):
+    strand.fill((0, 0, 0))
+    strand[i] = mycolour
+    strand.write()
+    pause(90)
+
+try:
+    while True:
+        for i in range(LEDcount):
+            light(i)
+        for i in reversed(range(LEDcount)):
+            light(i)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 02_bounce_variables.py first</summary><pre># Guide 2 – Day 8&#x27;s bounce, re-used with variables (FAST, BOOTSEL or Ctrl+C to stop)
+# The pin, the LED count and the colour are set once, at the top. Change
+# LEDcount to 12 and GPIOnumber to the ring&#x27;s pin, and it runs on the ring.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+GPIOnumber = 2
+LEDcount = 15
+mycolour = (50, 0, 0)
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+def light(i):
+    strand.fill((0, 0, 0))
+    strand[i] = mycolour
+    strand.write()
+    pause(90)
+
+try:
+    while True:
+        for i in range(LEDcount):
+            light(i)
+        for i in reversed(range(LEDcount)):
+            light(i)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day10/02_bounce_variables.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 3: range(start, stop, step)</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>range(255, 10, -1) starts at 255, counts down by 1, and stops before 10. Used as the red value, it fades each LED from bright to dim in turn, so a bright pulse runs down a dim red strand. Set PULSE_WHITE = True for the guide's white version.</p><div class="code" data-in="sim" data-name="03_pulse.py"><div class="code-bar"><span><a href="03_pulse.py">03_pulse.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="03_pulse.py">
+# Guide 3 – a bright pulse runs down a dim red strand (BOOTSEL or Ctrl+C to stop)
+# range(start, stop, step): range(255, 10, -1) counts DOWN from 255 to 11.
+# Set PULSE_WHITE = True for the guide&#x27;s white-pulse version.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+GPIOnumber = 2
+LEDcount = 15
+PULSE_WHITE = False
+DIM_RED = (10, 0, 0)
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+strand.fill(DIM_RED)
+strand.write()
+try:
+    while True:
+        for led in range(LEDcount):
+            for i in range(255, 10, -1):              # bright, fading to dim
+                strand[led] = (i, i, i) if PULSE_WHITE else (i, 0, 0)
+                strand.write()
+                pause(1)
+            strand[led] = DIM_RED                      # back to the base colour
+            strand.write()
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 03_pulse.py first</summary><pre># Guide 3 – a bright pulse runs down a dim red strand (BOOTSEL or Ctrl+C to stop)
+# range(start, stop, step): range(255, 10, -1) counts DOWN from 255 to 11.
+# Set PULSE_WHITE = True for the guide&#x27;s white-pulse version.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+GPIOnumber = 2
+LEDcount = 15
+PULSE_WHITE = False
+DIM_RED = (10, 0, 0)
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+strand.fill(DIM_RED)
+strand.write()
+try:
+    while True:
+        for led in range(LEDcount):
+            for i in range(255, 10, -1):              # bright, fading to dim
+                strand[led] = (i, i, i) if PULSE_WHITE else (i, 0, 0)
+                strand.write()
+                pause(1)
+            strand[led] = DIM_RED                      # back to the base colour
+            strand.write()
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day10/03_pulse.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 4: odds and evens</h2>
+
+<p>% is modulo: the remainder after dividing. 12 % 5 is 2. Any even number % 2 is 0, so 'if led % 2 == 0' picks out the even LEDs. Evens red, odds green: old-school fairy lights. The guide uses 255; these use 50.</p><div class="code" data-in="sim" data-name="04_odds_evens.py"><div class="code-bar"><span><a href="04_odds_evens.py">04_odds_evens.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="25" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="04_odds_evens.py">
+# Guide 4 – static odds and evens: red and green, like old fairy lights
+# % is modulo, the remainder after dividing. led % 2 is 0 for even numbers.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+
+GPIOnumber = 2
+LEDcount = 15
+red = (50, 0, 0)              # the guide uses 255; 50 is kinder to your eyes
+green = (0, 50, 0)
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+print(&quot;12 % 5 =&quot;, 12 % 5)
+for led in range(LEDcount):
+    if led % 2 == 0:          # even
+        strand[led] = red
+    else:                     # odd
+        strand[led] = green
+strand.write()
+print(&quot;Evens red, odds green&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 04_odds_evens.py first</summary><pre># Guide 4 – static odds and evens: red and green, like old fairy lights
+# % is modulo, the remainder after dividing. led % 2 is 0 for even numbers.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+
+GPIOnumber = 2
+LEDcount = 15
+red = (50, 0, 0)              # the guide uses 255; 50 is kinder to your eyes
+green = (0, 50, 0)
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+print(&quot;12 % 5 =&quot;, 12 % 5)
+for led in range(LEDcount):
+    if led % 2 == 0:          # even
+        strand[led] = red
+    else:                     # odd
+        strand[led] = green
+strand.write()
+print(&quot;Evens red, odds green&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day10/04_odds_evens.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 5: flashing odds and evens</h2>
+<p class="hints"><span class="flash">Flashing lights</span><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>The same, inside a while loop, swapping red and green every half a second. The guide writes the for loop out twice; here a paint() function takes the two colours.</p><div class="code" data-in="sim" data-name="05_flashing_odds_evens.py"><div class="code-bar"><span><a href="05_flashing_odds_evens.py">05_flashing_odds_evens.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="05_flashing_odds_evens.py">
+# Guide 5 – flashing odds and evens: swap red and green twice a second
+# (FLASHING, BOOTSEL or Ctrl+C to stop)
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+GPIOnumber = 2
+LEDcount = 15
+red = (50, 0, 0)
+green = (0, 50, 0)
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+def paint(even_colour, odd_colour):
+    for led in range(LEDcount):
+        strand[led] = even_colour if led % 2 == 0 else odd_colour
+    strand.write()
+
+try:
+    while True:
+        paint(red, green)
+        pause(500)
+        paint(green, red)
+        pause(500)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 05_flashing_odds_evens.py first</summary><pre># Guide 5 – flashing odds and evens: swap red and green twice a second
+# (FLASHING, BOOTSEL or Ctrl+C to stop)
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+GPIOnumber = 2
+LEDcount = 15
+red = (50, 0, 0)
+green = (0, 50, 0)
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+def paint(even_colour, odd_colour):
+    for led in range(LEDcount):
+        strand[led] = even_colour if led % 2 == 0 else odd_colour
+    strand.write()
+
+try:
+    while True:
+        paint(red, green)
+        pause(500)
+        paint(green, red)
+        pause(500)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day10/05_flashing_odds_evens.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 6: strand slider</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>65535 / 15 = 4369, so dividing the slider reading by 4369 and rounding gives 0 to 15: how many LEDs to light. One loop turns those on, and range(reading, LEDcount, 1) turns the rest off. Set RANDOM = True for the guide's twinkling version (flashing).</p><div class="code" data-in="sim" data-name="06_strand_slider.py"><div class="code-bar"><span><a href="06_strand_slider.py">06_strand_slider.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="06_strand_slider.py">
+# Guide 6 – slide the lights up and down the strand (BOOTSEL or Ctrl+C to stop)
+# 65535 / 15 = 4369, so every 4369 of slider reading lights one more LED.
+# Set RANDOM = True for the guide&#x27;s twinkling random-colour version (FLASHING).
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Slider (as Day 7): front leg -&gt; GND (pin 28), top-left -&gt; 3V3 OUT (pin 36), top-right -&gt; GP28 (pin 34).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import ADC, Pin
+from neopixel import NeoPixel
+import random
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+GPIOnumber = 2
+LEDcount = 15
+RANDOM = False
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+potentiometer = ADC(Pin(28))
+LEDdivision = 65535 / LEDcount
+
+try:
+    while True:
+        reading = round(potentiometer.read_u16() / LEDdivision)
+        if RANDOM:
+            colour = (random.randint(0, 50), random.randint(0, 50), random.randint(0, 50))
+        else:
+            colour = (0, 0, 50)
+        for ledon in range(reading):                 # these are on
+            strand[ledon] = colour
+        for ledoff in range(reading, LEDcount, 1):   # start, stop, step: the rest are off
+            strand[ledoff] = (0, 0, 0)
+        strand.write()
+        pause(100)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 06_strand_slider.py first</summary><pre># Guide 6 – slide the lights up and down the strand (BOOTSEL or Ctrl+C to stop)
+# 65535 / 15 = 4369, so every 4369 of slider reading lights one more LED.
+# Set RANDOM = True for the guide&#x27;s twinkling random-colour version (FLASHING).
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Slider (as Day 7): front leg -&gt; GND (pin 28), top-left -&gt; 3V3 OUT (pin 36), top-right -&gt; GP28 (pin 34).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import ADC, Pin
+from neopixel import NeoPixel
+import random
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+GPIOnumber = 2
+LEDcount = 15
+RANDOM = False
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+potentiometer = ADC(Pin(28))
+LEDdivision = 65535 / LEDcount
+
+try:
+    while True:
+        reading = round(potentiometer.read_u16() / LEDdivision)
+        if RANDOM:
+            colour = (random.randint(0, 50), random.randint(0, 50), random.randint(0, 50))
+        else:
+            colour = (0, 0, 50)
+        for ledon in range(reading):                 # these are on
+            strand[ledon] = colour
+        for ledoff in range(reading, LEDcount, 1):   # start, stop, step: the rest are off
+            strand[ledoff] = (0, 0, 0)
+        strand.write()
+        pause(100)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day10/06_strand_slider.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: candy-cane chase</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>Modulo with a moving offset: (led + step) % 4 gives two red, two white, and adding 1 to step each frame marches the stripes along the strand.</p><div class="code" data-in="sim" data-name="07_candy_cane.py"><div class="code-bar"><span><a href="07_candy_cane.py">07_candy_cane.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="07_candy_cane.py">
+# Extra – a candy-cane chase: red, white, red, white... marching along (BOOTSEL or Ctrl+C to stop)
+# Modulo again, but with a moving offset: (led + step) % 4 changes every frame,
+# so the pattern shifts one LED along each time.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+RED = (40, 0, 0)
+WHITE = (20, 20, 20)
+
+strand = NeoPixel(Pin(2), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+step = 0
+try:
+    while True:
+        for led in range(LEDcount):
+            strand[led] = RED if (led + step) % 4 &lt; 2 else WHITE   # 2 red, 2 white
+        strand.write()
+        step = (step + 1) % 4
+        pause(150)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 07_candy_cane.py first</summary><pre># Extra – a candy-cane chase: red, white, red, white... marching along (BOOTSEL or Ctrl+C to stop)
+# Modulo again, but with a moving offset: (led + step) % 4 changes every frame,
+# so the pattern shifts one LED along each time.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+RED = (40, 0, 0)
+WHITE = (20, 20, 20)
+
+strand = NeoPixel(Pin(2), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+step = 0
+try:
+    while True:
+        for led in range(LEDcount):
+            strand[led] = RED if (led + step) % 4 &lt; 2 else WHITE   # 2 red, 2 white
+        strand.write()
+        step = (step + 1) % 4
+        pause(150)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day10/07_candy_cane.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: twinkling fairy lights</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>Every LED has its own brightness in a list. Each frame they all fade a little, and now and then a random one sparkles back up in warm white. The one to leave on.</p><div class="code" data-in="sim" data-name="08_twinkle.py"><div class="code-bar"><span><a href="08_twinkle.py">08_twinkle.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="08_twinkle.py">
+# Extra – gentle twinkling fairy lights (BOOTSEL or Ctrl+C to stop)
+# Each LED has its own brightness that fades down; now and then a random LED
+# sparkles back up in a warm white. Slow and soft: not a disco.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import random
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+WARM = (255, 140, 40)         # warm white, scaled down by each LED&#x27;s level
+MAX_LEVEL = 0.25              # 0 to 1: how bright a sparkle gets
+
+strand = NeoPixel(Pin(2), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+level = [random.random() * MAX_LEVEL for _ in range(LEDcount)]   # a list, one per LED
+
+try:
+    while True:
+        if random.randint(0, 3) == 0:                 # about 1 frame in 4
+            level[random.randint(0, LEDcount - 1)] = MAX_LEVEL
+        for led in range(LEDcount):
+            level[led] = max(level[led] * 0.93, 0.01) # fade, but never fully out
+            strand[led] = tuple(int(c * level[led]) for c in WARM)
+        strand.write()
+        pause(40)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 08_twinkle.py first</summary><pre># Extra – gentle twinkling fairy lights (BOOTSEL or Ctrl+C to stop)
+# Each LED has its own brightness that fades down; now and then a random LED
+# sparkles back up in a warm white. Slow and soft: not a disco.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import random
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+WARM = (255, 140, 40)         # warm white, scaled down by each LED&#x27;s level
+MAX_LEVEL = 0.25              # 0 to 1: how bright a sparkle gets
+
+strand = NeoPixel(Pin(2), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+level = [random.random() * MAX_LEVEL for _ in range(LEDcount)]   # a list, one per LED
+
+try:
+    while True:
+        if random.randint(0, 3) == 0:                 # about 1 frame in 4
+            level[random.randint(0, LEDcount - 1)] = MAX_LEVEL
+        for led in range(LEDcount):
+            level[led] = max(level[led] * 0.93, 0.01) # fade, but never fully out
+            strand[led] = tuple(int(c * level[led]) for c in WARM)
+        strand.write()
+        pause(40)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day10/08_twinkle.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: a smoother slider</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>Activity 6 rarely reaches exactly 0 or 15 and twitches between two numbers. This uses Day 7's averaging and dead zones, and colours the strand green, amber, then red as you slide up.</p><div class="code" data-in="sim" data-name="09_slider_smooth.py"><div class="code-bar"><span><a href="09_slider_smooth.py">09_slider_smooth.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="09_slider_smooth.py">
+# Extra – Guide 6, fixed so it reaches 0 and 15 and doesn&#x27;t twitch (BOOTSEL or Ctrl+C to stop)
+# Day 7&#x27;s tricks: average 8 readings, and dead zones at each end. The colour
+# runs green to amber to red as you slide up, like Day 8&#x27;s gauge.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Slider (as Day 7): front leg -&gt; GND (pin 28), top-left -&gt; 3V3 OUT (pin 36), top-right -&gt; GP28 (pin 34).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import ADC, Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+LOW = 1000                    # use the ends you measured on Day 7
+HIGH = 64500
+
+strand = NeoPixel(Pin(2), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+potentiometer = ADC(Pin(28))
+
+def level():
+    total = 0
+    for _ in range(8):
+        total += potentiometer.read_u16()
+    reading = total // 8
+    if reading &lt;= LOW:
+        return 0
+    if reading &gt;= HIGH:
+        return LEDcount
+    return round((reading - LOW) * LEDcount / (HIGH - LOW))
+
+def colour(led):
+    if led &lt; 8:
+        return (0, 30, 0)     # green
+    if led &lt; 12:
+        return (30, 15, 0)    # amber
+    return (40, 0, 0)         # red
+
+last = -1
+try:
+    while True:
+        n = level()
+        if n != last:
+            for led in range(LEDcount):
+                strand[led] = colour(led) if led &lt; n else (0, 0, 0)
+            strand.write()
+            print(n, &quot;of&quot;, LEDcount)
+            last = n
+        pause(30)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 09_slider_smooth.py first</summary><pre># Extra – Guide 6, fixed so it reaches 0 and 15 and doesn&#x27;t twitch (BOOTSEL or Ctrl+C to stop)
+# Day 7&#x27;s tricks: average 8 readings, and dead zones at each end. The colour
+# runs green to amber to red as you slide up, like Day 8&#x27;s gauge.
+# Wiring: everything from Day 9 is out. Strand wires, left to right:
+#   striped (5V) -&gt; VBUS (pin 40), middle (DIN) -&gt; GP2 (pin 4), right (GND) -&gt; GND (pin 3).
+# Slider (as Day 7): front leg -&gt; GND (pin 28), top-left -&gt; 3V3 OUT (pin 36), top-right -&gt; GP28 (pin 34).
+# Colours wrong? Run 00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import ADC, Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+LOW = 1000                    # use the ends you measured on Day 7
+HIGH = 64500
+
+strand = NeoPixel(Pin(2), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+potentiometer = ADC(Pin(28))
+
+def level():
+    total = 0
+    for _ in range(8):
+        total += potentiometer.read_u16()
+    reading = total // 8
+    if reading &lt;= LOW:
+        return 0
+    if reading &gt;= HIGH:
+        return LEDcount
+    return round((reading - LOW) * LEDcount / (HIGH - LOW))
+
+def colour(led):
+    if led &lt; 8:
+        return (0, 30, 0)     # green
+    if led &lt; 12:
+        return (30, 15, 0)    # amber
+    return (40, 0, 0)         # red
+
+last = -1
+try:
+    while True:
+        n = level()
+        if n != last:
+            for led in range(LEDcount):
+                strand[led] = colour(led) if led &lt; n else (0, 0, 0)
+            strand.write()
+            print(n, &quot;of&quot;, LEDcount)
+            last = n
+        pause(30)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day10/09_slider_smooth.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Turn the strand off</h2>
+
+<p>Addressable LEDs keep their last colour. This sends (0, 0, 0) to all fifteen.</p><div class="code" data-in="sim" data-name="a few lines of Python"><div class="code-bar"><span>a few lines of Python</span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="a few lines of Python">
+from machine import Pin
+from neopixel import NeoPixel
+s=NeoPixel(Pin(2), 15)
+s.fill((0, 0, 0))
+s.write()
+print(&#x27;Strand off&#x27;)</textarea></div><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote exec &quot;from machine import Pin; from neopixel import NeoPixel; s=NeoPixel(Pin(2), 15); s.fill((0, 0, 0)); s.write(); print(&#x27;Strand off&#x27;)&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>If the strand doesn't light</h2>
+
+<p>1) Nothing at all: check the striped wire is on VBUS (pin 40) and the right-hand wire on GND (pin 3).  2) Still nothing: the data wire must be the middle one, on GP2 (pin 4).  3) Wrong colours: run 00_colour_order.py and set strand.ORDER to match.  4) Slider does nothing: it's on GP28 (pin 34), 3.3 V from pin 36, GND on pin 28. If it works backwards, swap the two outer wires.  5) Still nothing: the Pi Hut asks you to contact their support.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Day 10 recap</h2>
+
+<p>A strand of 15 LEDs that runs the same code as the ring, once the pin and count are variables. range() with a start, stop and step, modulo for odds and evens, and maths to turn a slider into a number of LEDs. LEAVE THE CIRCUIT AS IT IS: the guide says tomorrow brings another control component.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Pico"><div id="pico"></div></aside>
+</div>
+<p class="credit"><a href="https://github.com/abuxton/pihut-advent/tree/main/let-it-glow/day10">This day's scripts, notes and terminal lesson</a> are on GitHub.</p>
+<p class="credit">The Pico on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running MicroPython 1.20. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/pihut-advent/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+<nav class="course"><a href="../day09/">Day 9: Ice Cold Coding</a><a href="../../">All days</a><a href="../day11/">Day 11: Merry Membrane</a></nav>
+</main>
+<script type="application/json" id="circuit">{"parts": [{"type": "strand", "id": "strand", "x": 20, "y": -130, "gpio": 2}, {"type": "slider", "id": "slider", "x": 460, "y": 90, "gpio": 28}], "wires": [[3, "strand.GND"], [4, "strand.DIN"], [40, "strand.V"], [36, "slider.V"], [34, "slider.OUT"], [28, "slider.GND"]]}</script>
+<script type="module" src="../../web/lesson.js"></script>
+</body>
+</html>

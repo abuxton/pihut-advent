@@ -1,0 +1,103 @@
+{
+  "day01": {"parts": [{"type": "chip", "id": "chip"}]},
+  "day02": {
+    "parts": [{"type": "led", "id": "led", "x": 90, "y": 285, "gpio": 14}],
+    "wires": [[18, "led.C"], [19, "led.A"]]
+  },
+  "day03": {
+    "parts": [
+      {"type": "button", "id": "red", "x": 120, "y": 10, "gpio": 2, "colour": "red", "label": "Red"},
+      {"type": "button", "id": "green", "x": 120, "y": 110, "gpio": 3, "colour": "green", "label": "Green"},
+      {"type": "led", "id": "led", "x": 90, "y": 285, "gpio": 14}
+    ],
+    "wires": [[36, "red.V"], [4, "red.P"], [5, "green.P"], [36, "green.V"], [18, "led.C"], [19, "led.A"]]
+  },
+  "day04": {
+    "parts": [
+      {"type": "button", "id": "red", "x": 120, "y": 0, "gpio": 2, "colour": "red", "label": "Red"},
+      {"type": "button", "id": "green", "x": 120, "y": 90, "gpio": 3, "colour": "green", "label": "Green"},
+      {"type": "bar", "id": "bar", "x": 20, "y": 200, "gpios": [13, 12, 11, 10, 9]}
+    ],
+    "wires": [[36, "red.V"], [4, "red.P"], [5, "green.P"], [36, "green.V"], [12, "bar.S5"], [14, "bar.S4"], [15, "bar.S3"], [16, "bar.S2"], [17, "bar.S1"], [18, "bar.GND"]]
+  },
+  "day05": {
+    "parts": [
+      {"type": "dip", "id": "dip", "x": 20, "y": 20, "gpios": [6, 5, 4, 3, 2]},
+      {"type": "bar", "id": "bar", "x": 20, "y": 200, "gpios": [13, 12, 11, 10, 9]}
+    ],
+    "wires": [[36, "dip.V"], [4, "dip.S5"], [5, "dip.S4"], [6, "dip.S3"], [7, "dip.S2"], [9, "dip.S1"], [12, "bar.S5"], [14, "bar.S4"], [15, "bar.S3"], [16, "bar.S2"], [17, "bar.S1"], [18, "bar.GND"]]
+  },
+  "day06": {
+    "parts": [
+      {"type": "rgb", "id": "one", "x": 100, "y": 10, "gpio": 2, "label": "LED 1"},
+      {"type": "rgb", "id": "two", "x": 100, "y": 130, "gpio": 5, "label": "LED 2"}
+    ],
+    "wires": [[40, "one.V"], [3, "one.GND"], [4, "one.DIN"], [7, "two.DIN"], [3, "two.GND"], [40, "two.V"]]
+  },
+  "day07": {
+    "parts": [
+      {"type": "rgb", "id": "one", "x": 100, "y": 10, "gpio": 2, "label": "LED 1"},
+      {"type": "rgb", "id": "two", "x": 100, "y": 130, "gpio": 5, "label": "LED 2"},
+      {"type": "slider", "id": "slider", "x": 460, "y": 90, "gpio": 28},
+      {"type": "buzzer", "id": "buzzer", "x": 480, "y": 270, "gpio": 15}
+    ],
+    "wires": [[40, "one.V"], [3, "one.GND"], [4, "one.DIN"], [7, "two.DIN"], [3, "two.GND"], [40, "two.V"], [36, "slider.V"], [34, "slider.OUT"], [28, "slider.GND"], [20, "buzzer.P"], [18, "buzzer.GND"]]
+  },
+  "day08": {
+    "parts": [
+      {"type": "ring", "id": "ring", "x": 40, "y": 20, "gpio": 2},
+      {"type": "slider", "id": "slider", "x": 460, "y": 90, "gpio": 28}
+    ],
+    "wires": [[3, "ring.GND"], [4, "ring.DIN"], [40, "ring.V"], [36, "slider.V"], [34, "slider.OUT"], [28, "slider.GND"]]
+  },
+  "day09": {
+    "parts": [
+      {"type": "ring", "id": "ring", "x": 40, "y": 0, "gpio": 2},
+      {"type": "dht20", "id": "sensor", "x": 130, "y": 270}
+    ],
+    "wires": [[3, "ring.GND"], [4, "ring.DIN"], [40, "ring.V"], [19, "sensor.SDA"], [18, "sensor.GND"], [20, "sensor.SCL"], [36, "sensor.V"]],
+    "libraries": ["dht20.py"]
+  },
+  "day10": {
+    "parts": [
+      {"type": "strand", "id": "strand", "x": 20, "y": -130, "gpio": 2},
+      {"type": "slider", "id": "slider", "x": 460, "y": 90, "gpio": 28}
+    ],
+    "wires": [[3, "strand.GND"], [4, "strand.DIN"], [40, "strand.V"], [36, "slider.V"], [34, "slider.OUT"], [28, "slider.GND"]]
+  },
+  "day11": {
+    "parts": [
+      {"type": "strand", "id": "strand", "x": 20, "y": -130, "gpio": 2},
+      {"type": "led", "id": "led", "x": 90, "y": 120, "gpio": 6},
+      {"type": "keypad", "id": "keypad", "x": 10, "y": 335, "gpios": [11, 10, 13, 12]}
+    ],
+    "wires": [[8, "led.C"], [9, "led.A"], [17, "keypad.P5"], [16, "keypad.P4"], [15, "keypad.P3"], [14, "keypad.P2"], [3, "strand.GND"], [4, "strand.DIN"], [40, "strand.V"], [36, "keypad.P1"]]
+  },
+  "day12": {
+    "parts": [
+      {"type": "strand", "id": "strand", "x": 20, "y": -130, "gpio": 2},
+      {"type": "dht20", "id": "sensor", "x": 130, "y": 270},
+      {"type": "lcd", "id": "lcd", "x": 460, "y": 120}
+    ],
+    "wires": [[38, "lcd.GND"], [40, "lcd.V"], [20, "lcd.SCL"], [19, "lcd.SDA"], [19, "sensor.SDA"], [18, "sensor.GND"], [20, "sensor.SCL"], [3, "strand.GND"], [4, "strand.DIN"], [40, "strand.V"], [36, "sensor.V"]],
+    "libraries": ["dht20.py", "lcd_api.py", "pico_i2c_lcd.py"],
+    "clock": true
+  },
+  "day12.5": {
+    "parts": [
+      {"type": "strand", "id": "strand", "x": 20, "y": -130, "gpio": 2},
+      {"type": "lcd", "id": "lcd", "x": 460, "y": 120}
+    ],
+    "wires": [[38, "lcd.GND"], [40, "lcd.V"], [20, "lcd.SCL"], [19, "lcd.SDA"], [3, "strand.GND"], [4, "strand.DIN"], [40, "strand.V"]],
+    "libraries": ["lcd_api.py", "pico_i2c_lcd.py"]
+  },
+  "day13": {
+    "parts": [
+      {"type": "strand", "id": "strand", "x": 20, "y": -130, "gpio": 2},
+      {"type": "flipper", "id": "flipper", "x": 70, "y": 60, "lights": []},
+      {"type": "lcd", "id": "lcd", "x": 460, "y": 120}
+    ],
+    "wires": [[38, "lcd.GND"], [40, "lcd.V"], [20, "lcd.SCL"], [19, "lcd.SDA"], [2, "flipper.TX"], [1, "flipper.RX"], [38, "flipper.GND"], [40, "flipper.V"], [3, "strand.GND"], [4, "strand.DIN"], [40, "strand.V"]],
+    "libraries": ["lcd_api.py", "pico_i2c_lcd.py"]
+  }
+}

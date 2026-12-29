@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 12.5 · Say It on the Screen (bonus)</title>
+<meta name="description" content="Type a message on your computer and it scrolls across the Day 12 LCD, with Christmas emoticons. say.sh asks for the message, saves it on the Pico as message.txt and runs scroller.py, which reads the file and shows it.">
+<link rel="stylesheet" href="../../web/style.css">
+<link rel="stylesheet" href="../../web/lesson.css">
+<link rel="stylesheet" href="../../web/player/built/player.css">
+</head>
+<!-- Built by web/build.py. Do not edit by hand. -->
+<body class="lesson" data-mode="sim">
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../">Let it Glow</a> · Day 12.5</div>
+  <h1>Say It on the Screen (bonus)</h1>
+  <p class="lede">Type a message on your computer and it scrolls across the Day 12 LCD, with Christmas emoticons. <a href="say.sh"><code>say.sh</code></a> asks for the message, saves it on the Pico as <code>message.txt</code> and runs <a href="scroller.py"><code>scroller.py</code></a>, which reads the file and shows it.</p>
+  <p class="facts"><strong>Box:</strong> none, it's a bonus. Same circuit as <a href="../day12/">Day 12</a>.<br></p>
+</header>
+
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Pico</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/pihut-advent">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./let-it-glow/day12.5/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Pico.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" data-in="both">
+<h2>What this is</h2>
+
+<p>Day 12's scrolling text, but you choose the words without editing any code. Two halves: say.sh runs on your computer and asks for a message; scroller.py runs on the Pico and shows it. In between, the message is saved on the Pico as a file, message.txt.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Files on the Pico</h2>
+
+<p>The Pico has a little filesystem, like a tiny USB stick. Day 9 and Day 12 put libraries on it with mpremote cp. Today a text file goes on it the same way, and scroller.py opens it with open('message.txt') and reads it, just as Python would on your computer. Change the file and the next run shows the new message: no code changes.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Emoticons</h2>
+
+<p>Day 12's extra drew a tree, a snowflake and a present with custom_char(). The LCD has 8 slots, so there are 8 here: tree, snow, present, star, bell, heart, cane and smile. Type a slash and the name, /tree, and scroller.py swaps it for the picture. /gift and /snowflake work too, and // gives a plain slash. A /word it doesn't know stays as typed.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Plain ASCII only</h2>
+
+<p>The LCD has its own built-in font of English letters, numbers and punctuation, plus your 8 pictures. Anything else, like £, é or a phone emoji, comes out as '?'. Two odd ones: the LCD's font shows a backslash as ¥ and a ~ as an arrow.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Same circuit as Day 12</h2>
+
+<p>Nothing to change. The LCD on GND (pin 38), VBUS (pin 40), GP14 (pin 19) and GP15 (pin 20), and the strand still on VBUS, GP2 and GND. The temperature sensor can stay; it isn't used.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Are the LCD libraries still on the Pico?</h2>
+
+<p>scroller.py needs lcd_api.py and pico_i2c_lcd.py from Day 12. This lists the Pico's files and looks for them. Missing? Run Day 12's steps 14 and 15 (./let-it-glow/day12/teach.sh --from 14).</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote ls | grep -E &#x27;lcd_api|pico_i2c_lcd&#x27; || echo &#x27;Not there: run ./let-it-glow/day12/teach.sh --from 14&#x27;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Which emoticons are there?</h2>
+
+<p>say.sh reads the list straight out of scroller.py, so it's always right, even after you add your own.</p><div data-in="real"><div class="shell"><pre>./let-it-glow/day12.5/say.sh --emoticons</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="sim">
+<h2>Which emoticons are there?</h2>
+
+<p>These are the ones in scroller.py: /tree, /snow, /present, /star, /bell, /heart, /cane, /smile.<br>
+/gift is the same as /present, /snowflake the same as /snow, and // is a plain slash.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Say something</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>It shows the emoticons, asks for your message, saves it to let-it-glow/day12.5/message.txt, copies it to the Pico and runs scroller.py. Try: Merry Christmas /tree /star. Short messages sit still in the middle of the row; longer ones scroll. The strand twinkles along.</p><div data-in="real"><div class="shell"><pre>./let-it-glow/day12.5/say.sh</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="sim">
+<h2>Say something</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>Type a message and choose Say it. As say.sh does, it saves your words on the Pico as message.txt, then runs scroller.py. Short messages sit still in the middle of the row; longer ones scroll. The strand twinkles along.</p><form class="say" data-in="sim"><input type="text" aria-label="Your message" value="Merry Christmas /tree /star"><button class="run">Say it</button></form><details><summary>Read scroller.py</summary><pre class="scroller"># Day 12.5 – your own message, scrolling on the LCD, with Christmas emoticons (BOOTSEL or Ctrl+C to stop)
+# The message lives on the Pico in message.txt; say.sh on your computer writes it there.
+#   /tree /snow /present /star /bell /heart /cane /smile   become little pictures
+#   /gift and /snowflake work too, and // gives a plain /
+#   a | splits it: the part before goes on the top row, the part after on the bottom
+# A row that fits in 16 characters sits still in the middle; a longer one scrolls.
+# The strand twinkles warm white while it runs.
+# Needs lcd_api.py and pico_i2c_lcd.py on the Pico (from Day 12).
+# Wiring: as Day 12. LCD GND -&gt; pin 38, VCC -&gt; VBUS (pin 40), SDA -&gt; GP14 (pin 19), SCL -&gt; GP15 (pin 20).
+# Strand: striped 5V -&gt; VBUS (pin 40), DIN -&gt; GP2 (pin 4), GND -&gt; pin 3.
+from machine import Pin, I2C
+from neopixel import NeoPixel
+from pico_i2c_lcd import I2cLcd
+import random
+import rp2
+import time
+
+SCROLL_MS = 300   # how long each step of the scroll stays up: smaller is faster
+WIDTH = 16
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+# The emoticons: 8 rows of 5 dots each, 1 = lit. The LCD has room for 8, slots 0 to 7.
+# The first three are Day 12&#x27;s.
+EMOTICONS = {
+    &quot;tree&quot;:    [0b00100, 0b01110, 0b00100, 0b01110, 0b11111, 0b01110, 0b11111, 0b00100],
+    &quot;snow&quot;:    [0b00000, 0b10101, 0b01110, 0b11011, 0b01110, 0b10101, 0b00000, 0b00000],
+    &quot;present&quot;: [0b01010, 0b00100, 0b11111, 0b10101, 0b11111, 0b10101, 0b11111, 0b00000],
+    &quot;star&quot;:    [0b00100, 0b00100, 0b11111, 0b01110, 0b01010, 0b10001, 0b00000, 0b00000],
+    &quot;bell&quot;:    [0b00100, 0b01110, 0b01110, 0b01110, 0b11111, 0b00000, 0b00100, 0b00000],
+    &quot;heart&quot;:   [0b00000, 0b01010, 0b11111, 0b11111, 0b01110, 0b00100, 0b00000, 0b00000],
+    &quot;cane&quot;:    [0b01110, 0b10001, 0b10001, 0b10000, 0b10000, 0b10000, 0b10000, 0b00000],
+    &quot;smile&quot;:   [0b00000, 0b01010, 0b01010, 0b00000, 0b10001, 0b01110, 0b00000, 0b00000],
+}
+ORDER = [&quot;tree&quot;, &quot;snow&quot;, &quot;present&quot;, &quot;star&quot;, &quot;bell&quot;, &quot;heart&quot;, &quot;cane&quot;, &quot;smile&quot;]   # slot 0 to 7
+ALIASES = {&quot;gift&quot;: &quot;present&quot;, &quot;snowflake&quot;: &quot;snow&quot;}
+SLOT = {name: chr(n) for n, name in enumerate(ORDER)}
+
+def to_lcd(text):
+    # Swap /words for emoticons, and anything the LCD can&#x27;t show for &quot;?&quot;.
+    out = &quot;&quot;
+    i = 0
+    while i &lt; len(text):
+        c = text[i]
+        if c == &quot;/&quot;:
+            if text[i + 1:i + 2] == &quot;/&quot;:          # &quot;//&quot; is a plain slash
+                out += &quot;/&quot;
+                i += 2
+                continue
+            j = i + 1
+            while j &lt; len(text) and text[j].isalpha():
+                j += 1
+            word = text[i + 1:j].lower()
+            word = ALIASES.get(word, word)
+            if word in SLOT:
+                out += SLOT[word]
+                i = j
+                continue
+        if c in &quot;\r\n\t&quot;:
+            c = &quot; &quot;
+        elif not (32 &lt;= ord(c) &lt; 127):            # the LCD only knows plain ASCII (and our 8)
+            c = &quot;?&quot;
+        out += c
+        i += 1
+    return out
+
+def read_message():
+    try:
+        with open(&quot;message.txt&quot;) as f:
+            text = f.read().strip()
+    except OSError:
+        text = &quot;&quot;
+    if not text:
+        text = &quot;No message yet /smile|run say.sh&quot;
+    top, _, bottom = text.partition(&quot;|&quot;)
+    return to_lcd(top.strip()), to_lcd(bottom.strip())
+
+class Row:
+    # One row of the screen: still and centred if it fits, scrolling if it doesn&#x27;t
+    def __init__(self, text):
+        self.scrolls = len(text) &gt; WIDTH
+        self.text = text + &quot; &quot; * 4 if self.scrolls else &quot;{:^16}&quot;.format(text)
+        self.start = 0
+
+    def window(self):
+        if not self.scrolls:
+            return self.text
+        loop = self.text * 2                      # wrap round: the end runs into the start
+        return loop[self.start:self.start + WIDTH]
+
+    def step(self):
+        if self.scrolls:
+            self.start = (self.start + 1) % len(self.text)
+
+i2c = I2C(1, sda=Pin(14), scl=Pin(15), freq=400000)
+lcd = I2cLcd(i2c, 0x27, 2, 16)   # some backpacks are 0x3F: see Day 12&#x27;s scan
+strand = NeoPixel(Pin(2), 15)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+for n, name in enumerate(ORDER):
+    lcd.custom_char(n, EMOTICONS[name])
+
+top, bottom = read_message()
+rows = [Row(top), Row(bottom)]
+print(&quot;Top:   &quot;, top)
+print(&quot;Bottom:&quot;, bottom)
+
+lcd.clear()
+levels = [0] * 15
+ticks = 0
+try:
+    while True:
+        if ticks % (SCROLL_MS // 50) == 0:        # time to move the text along
+            for number, row in enumerate(rows):
+                lcd.move_to(0, number)
+                lcd.putstr(row.window())
+                row.step()
+        for led in range(15):                     # twinkle, every 50 ms
+            levels[led] = max(levels[led] - 3, 0)
+        if random.randint(0, 2) == 0:
+            levels[random.randint(0, 14)] = 40
+        for led in range(15):
+            b = levels[led]
+            strand[led] = (b, b * 3 // 4, b // 3)
+        strand.write()
+        ticks += 1
+        pause(50)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    lcd.clear()
+    print(&quot;Stopped, strand off&quot;)
+</pre></details>
+</section>
+<section class="step" data-in="real">
+<h2>Two rows</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>A | splits the message: before it is the top row, after it the bottom. Each row scrolls on its own if it's too long, or sits still if it fits.</p><div data-in="real"><div class="shell"><pre>./let-it-glow/day12.5/say.sh &#x27;Merry Christmas /tree and a Blinky New Year /star|/snow /present /bell /heart /cane /smile&#x27;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="sim">
+<h2>Two rows</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>A | splits the message: before it is the top row, after it the bottom. Each row scrolls on its own if it's too long, or sits still if it fits.</p><form class="say" data-in="sim"><input type="text" aria-label="Your message" value="Merry Christmas /tree and a Blinky New Year /star|/snow /present /bell /heart /cane /smile"><button class="run">Say it</button></form><details><summary>Read scroller.py</summary><pre class="scroller"># Day 12.5 – your own message, scrolling on the LCD, with Christmas emoticons (BOOTSEL or Ctrl+C to stop)
+# The message lives on the Pico in message.txt; say.sh on your computer writes it there.
+#   /tree /snow /present /star /bell /heart /cane /smile   become little pictures
+#   /gift and /snowflake work too, and // gives a plain /
+#   a | splits it: the part before goes on the top row, the part after on the bottom
+# A row that fits in 16 characters sits still in the middle; a longer one scrolls.
+# The strand twinkles warm white while it runs.
+# Needs lcd_api.py and pico_i2c_lcd.py on the Pico (from Day 12).
+# Wiring: as Day 12. LCD GND -&gt; pin 38, VCC -&gt; VBUS (pin 40), SDA -&gt; GP14 (pin 19), SCL -&gt; GP15 (pin 20).
+# Strand: striped 5V -&gt; VBUS (pin 40), DIN -&gt; GP2 (pin 4), GND -&gt; pin 3.
+from machine import Pin, I2C
+from neopixel import NeoPixel
+from pico_i2c_lcd import I2cLcd
+import random
+import rp2
+import time
+
+SCROLL_MS = 300   # how long each step of the scroll stays up: smaller is faster
+WIDTH = 16
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+# The emoticons: 8 rows of 5 dots each, 1 = lit. The LCD has room for 8, slots 0 to 7.
+# The first three are Day 12&#x27;s.
+EMOTICONS = {
+    &quot;tree&quot;:    [0b00100, 0b01110, 0b00100, 0b01110, 0b11111, 0b01110, 0b11111, 0b00100],
+    &quot;snow&quot;:    [0b00000, 0b10101, 0b01110, 0b11011, 0b01110, 0b10101, 0b00000, 0b00000],
+    &quot;present&quot;: [0b01010, 0b00100, 0b11111, 0b10101, 0b11111, 0b10101, 0b11111, 0b00000],
+    &quot;star&quot;:    [0b00100, 0b00100, 0b11111, 0b01110, 0b01010, 0b10001, 0b00000, 0b00000],
+    &quot;bell&quot;:    [0b00100, 0b01110, 0b01110, 0b01110, 0b11111, 0b00000, 0b00100, 0b00000],
+    &quot;heart&quot;:   [0b00000, 0b01010, 0b11111, 0b11111, 0b01110, 0b00100, 0b00000, 0b00000],
+    &quot;cane&quot;:    [0b01110, 0b10001, 0b10001, 0b10000, 0b10000, 0b10000, 0b10000, 0b00000],
+    &quot;smile&quot;:   [0b00000, 0b01010, 0b01010, 0b00000, 0b10001, 0b01110, 0b00000, 0b00000],
+}
+ORDER = [&quot;tree&quot;, &quot;snow&quot;, &quot;present&quot;, &quot;star&quot;, &quot;bell&quot;, &quot;heart&quot;, &quot;cane&quot;, &quot;smile&quot;]   # slot 0 to 7
+ALIASES = {&quot;gift&quot;: &quot;present&quot;, &quot;snowflake&quot;: &quot;snow&quot;}
+SLOT = {name: chr(n) for n, name in enumerate(ORDER)}
+
+def to_lcd(text):
+    # Swap /words for emoticons, and anything the LCD can&#x27;t show for &quot;?&quot;.
+    out = &quot;&quot;
+    i = 0
+    while i &lt; len(text):
+        c = text[i]
+        if c == &quot;/&quot;:
+            if text[i + 1:i + 2] == &quot;/&quot;:          # &quot;//&quot; is a plain slash
+                out += &quot;/&quot;
+                i += 2
+                continue
+            j = i + 1
+            while j &lt; len(text) and text[j].isalpha():
+                j += 1
+            word = text[i + 1:j].lower()
+            word = ALIASES.get(word, word)
+            if word in SLOT:
+                out += SLOT[word]
+                i = j
+                continue
+        if c in &quot;\r\n\t&quot;:
+            c = &quot; &quot;
+        elif not (32 &lt;= ord(c) &lt; 127):            # the LCD only knows plain ASCII (and our 8)
+            c = &quot;?&quot;
+        out += c
+        i += 1
+    return out
+
+def read_message():
+    try:
+        with open(&quot;message.txt&quot;) as f:
+            text = f.read().strip()
+    except OSError:
+        text = &quot;&quot;
+    if not text:
+        text = &quot;No message yet /smile|run say.sh&quot;
+    top, _, bottom = text.partition(&quot;|&quot;)
+    return to_lcd(top.strip()), to_lcd(bottom.strip())
+
+class Row:
+    # One row of the screen: still and centred if it fits, scrolling if it doesn&#x27;t
+    def __init__(self, text):
+        self.scrolls = len(text) &gt; WIDTH
+        self.text = text + &quot; &quot; * 4 if self.scrolls else &quot;{:^16}&quot;.format(text)
+        self.start = 0
+
+    def window(self):
+        if not self.scrolls:
+            return self.text
+        loop = self.text * 2                      # wrap round: the end runs into the start
+        return loop[self.start:self.start + WIDTH]
+
+    def step(self):
+        if self.scrolls:
+            self.start = (self.start + 1) % len(self.text)
+
+i2c = I2C(1, sda=Pin(14), scl=Pin(15), freq=400000)
+lcd = I2cLcd(i2c, 0x27, 2, 16)   # some backpacks are 0x3F: see Day 12&#x27;s scan
+strand = NeoPixel(Pin(2), 15)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+for n, name in enumerate(ORDER):
+    lcd.custom_char(n, EMOTICONS[name])
+
+top, bottom = read_message()
+rows = [Row(top), Row(bottom)]
+print(&quot;Top:   &quot;, top)
+print(&quot;Bottom:&quot;, bottom)
+
+lcd.clear()
+levels = [0] * 15
+ticks = 0
+try:
+    while True:
+        if ticks % (SCROLL_MS // 50) == 0:        # time to move the text along
+            for number, row in enumerate(rows):
+                lcd.move_to(0, number)
+                lcd.putstr(row.window())
+                row.step()
+        for led in range(15):                     # twinkle, every 50 ms
+            levels[led] = max(levels[led] - 3, 0)
+        if random.randint(0, 2) == 0:
+            levels[random.randint(0, 14)] = 40
+        for led in range(15):
+            b = levels[led]
+            strand[led] = (b, b * 3 // 4, b // 3)
+        strand.write()
+        ticks += 1
+        pause(50)
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    lcd.clear()
+    print(&quot;Stopped, strand off&quot;)
+</pre></details>
+</section>
+<section class="step" data-in="both">
+<h2>main.py: run without the computer</h2>
+
+<p>When the Pico powers up, MicroPython looks for a file called main.py and runs it. Copy scroller.py onto the Pico as main.py and it starts on its own, from any USB plug or power bank, with no computer. message.txt is already there. mpremote can still talk to it: connecting stops main.py first.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Install it as main.py (optional)</h2>
+
+<p>Copy scroller.py to the Pico as main.py, then reset so it starts straight away, as it will at every power-up.</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote cp let-it-glow/day12.5/scroller.py :main.py + reset</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Change the message while it's installed</h2>
+
+<p>--save-only copies the new message across and resets the Pico, and main.py picks it up. No scroller.py run from here.</p><div data-in="real"><div class="shell"><pre>./let-it-glow/day12.5/say.sh --save-only</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Take main.py off again</h2>
+
+<p>Remove main.py (an error here just means it wasn't installed) so the Pico goes back to doing nothing at power-up, then turn the screen and strand off. Do this before you start Codemas, or any other project.</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote rm :main.py; .venv/bin/python -m mpremote exec &quot;from machine import Pin, I2C; from neopixel import NeoPixel; from pico_i2c_lcd import I2cLcd; s=NeoPixel(Pin(2), 15); s.fill((0, 0, 0)); s.write(); l=I2cLcd(I2C(1, sda=Pin(14), scl=Pin(15)), 0x27, 2, 16); l.clear(); l.backlight_off(); print(&#x27;main.py gone, all off&#x27;)&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Recap</h2>
+
+<p>A file on the Pico carries the message from your computer to your code, so changing the words needs no programming. A loop over the characters turns /words into the 8 custom characters. main.py makes it run at power-up. Want a different emoticon? Draw it in EMOTICONS in scroller.py and put its name in ORDER, in place of one of the 8.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Pico"><div id="pico"></div></aside>
+</div>
+<p class="credit"><a href="https://github.com/abuxton/pihut-advent/tree/main/let-it-glow/day12.5">This day's scripts, notes and terminal lesson</a> are on GitHub.</p>
+<p class="credit">The Pico on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running MicroPython 1.20. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/pihut-advent/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+<nav class="course"><a href="../day12/">Day 12: Dazzling Displays</a><a href="../../">All days</a><a href="../day13/">Day 13: Say It from a Flipper Zero (bonus)</a></nav>
+</main>
+<script type="application/json" id="circuit">{"parts": [{"type": "strand", "id": "strand", "x": 20, "y": -130, "gpio": 2}, {"type": "lcd", "id": "lcd", "x": 460, "y": 120}], "wires": [[38, "lcd.GND"], [40, "lcd.V"], [20, "lcd.SCL"], [19, "lcd.SDA"], [3, "strand.GND"], [4, "strand.DIN"], [40, "strand.V"]], "fetch": {"lcd_api.py": "https://raw.githubusercontent.com/T-622/RPI-PICO-I2C-LCD/fe0ff65c0984fbd93b7e887c5c03f8b4caadf76d/lcd_api.py", "pico_i2c_lcd.py": {"url": "https://raw.githubusercontent.com/T-622/RPI-PICO-I2C-LCD/fe0ff65c0984fbd93b7e887c5c03f8b4caadf76d/pico_i2c_lcd.py", "replace": [["gc.collect()", "pass"]]}}}</script>
+<script type="module" src="../../web/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 9 · Ice Cold Coding</title>
+<meta name="description" content="The first sensor. It talks to the Pico over I2C, needs a library copied onto the Pico, and hands back its readings in a dictionary. The Day 8 ring shows the temperature.">
+<link rel="stylesheet" href="../../web/style.css">
+<link rel="stylesheet" href="../../web/lesson.css">
+<link rel="stylesheet" href="../../web/player/built/player.css">
+</head>
+<!-- Built by web/build.py. Do not edit by hand. -->
+<body class="lesson" data-mode="sim">
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../">Let it Glow</a> · Day 9</div>
+  <h1>Ice Cold Coding</h1>
+  <p class="lede">The first sensor. It talks to the Pico over I2C, needs a library copied onto the Pico, and hands back its readings in a dictionary. The Day 8 ring shows the temperature.</p>
+  <p class="facts"><strong>Box:</strong> DHT20 (AHT20) temperature and humidity sensor, 4× male-to-male jumper wires<br><strong>Guide:</strong> <a href="https://thepihut.com/blogs/raspberry-pi-tutorials/let-it-glow-maker-advent-calendar-day-9-ice-cold-coding">The Pi Hut – Day 9</a></p>
+</header>
+
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Pico</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/pihut-advent">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./let-it-glow/day09/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Pico.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" data-in="both">
+<h2>What's in box #9</h2>
+
+<p>A DHT20 (also sold as AHT20) temperature and humidity sensor, and four male-to-male jumper wires. It's the first box that measures something rather than lighting up. The ring stays, to show what it measures.</p>
+</section>
+<section class="step" data-in="both">
+<h2>I2C: two wires, many devices</h2>
+
+<p>The sensor talks to the Pico over I2C. One wire carries the data (SDA) and one carries a clock (SCL) that keeps both ends in step. Every device on the bus has an address, and the DHT20's is 0x38. The Pico has two I2C buses; today uses I2C1 on GP14 (SDA) and GP15 (SCL).</p>
+</section>
+<section class="step" data-in="both">
+<h2>Libraries</h2>
+
+<p>The DHT20 needs a precise conversation: send these bytes, wait 80 ms, read seven bytes, check them, do some maths. Someone has written that once, as a library file, dht20.py. Copy it onto the Pico and your code just says 'from dht20 import DHT20'. The lesson downloads a pinned copy of flrrth/pico-dht20, the library the guide uses. It has been updated since 2023, so two lines differ from the guide: DHT20(i2c) instead of DHT20(0x38, i2c), and dht20.measure() instead of dht20.measurements.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Dictionaries</h2>
+
+<p>The library hands back its results in a dictionary: values found by name, not by position. measurements['t'] is the temperature and measurements['rh'] the humidity. A list makes you remember that the temperature is item 0; a dictionary just lets you ask for it.</p>
+</section>
+<section class="step" data-in="sim">
+<h2>The circuit is ready</h2>
+
+<p>The Pico on this page is already wired up, on the same pins as the real thing. Trace each wire from its pin to its part before you go on.</p><details><summary>How to build it on a real breadboard</summary><ol class="steps"><li><strong>Unplug the Pico</strong><p>Disconnect USB before changing anything.</p></li><li><strong>Take out the slider</strong><p>Remove the Day 7 slide potentiometer and its three wires (pins 28, 34 and 36). KEEP the ring exactly as it was on Day 8: data on GP2, power from the rails.</p></li><li><strong>Place the sensor</strong><p>Push the sensor's four legs into the right-hand side of the breadboard, grille (the waffle pattern) facing you. Its legs, left to right, are 1 to 4: VDD, SDA, GND, SCL.</p></li><li><strong>Wire the sensor</strong><p>Leg 1 (VDD) -&gt; 3V3 OUT (physical pin 36). NOT the red rail: that's 5 V.<br>
+Leg 2 (SDA) -&gt; GP14 (physical pin 19).<br>
+Leg 3 (GND) -&gt; GND (physical pin 18).<br>
+Leg 4 (SCL) -&gt; GP15 (physical pin 20).</p></li><li><strong>Check before you power up</strong><p>Trace all four sensor wires. Pins 18, 19 and 20 are side by side at the bottom left of the Pico, so it's easy to be one hole out. Leg 1 goes to pin 36, the Pico's 3.3 V, never the red rail. The ring still has its three wires. Happy? Plug the USB cable back in.</p></li></ol></details>
+</section>
+<section class="step" data-in="real">
+<h2>Unplug the Pico</h2>
+
+<p>Disconnect USB before changing anything.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Take out the slider</h2>
+
+<p>Remove the Day 7 slide potentiometer and its three wires (pins 28, 34 and 36). KEEP the ring exactly as it was on Day 8: data on GP2, power from the rails.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Place the sensor</h2>
+
+<p>Push the sensor's four legs into the right-hand side of the breadboard, grille (the waffle pattern) facing you. Its legs, left to right, are 1 to 4: VDD, SDA, GND, SCL.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Wire the sensor</h2>
+
+<p>Leg 1 (VDD) -&gt; 3V3 OUT (physical pin 36). NOT the red rail: that's 5 V.<br>
+Leg 2 (SDA) -&gt; GP14 (physical pin 19).<br>
+Leg 3 (GND) -&gt; GND (physical pin 18).<br>
+Leg 4 (SCL) -&gt; GP15 (physical pin 20).</p>
+</section>
+<section class="step" data-in="real">
+<h2>Check before you power up</h2>
+
+<p>Trace all four sensor wires. Pins 18, 19 and 20 are side by side at the bottom left of the Pico, so it's easy to be one hole out. Leg 1 goes to pin 36, the Pico's 3.3 V, never the red rail. The ring still has its three wires. Happy? Plug the USB cable back in.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Is the Pico there?</h2>
+
+<p>mpremote lists the USB serial devices it can see.</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote connect list</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Is the sensor there? Scan the I2C bus</h2>
+
+<p>Ask every address on I2C1 to answer. Expect 'DHT20 found at 0x38'. An empty list means a wiring problem: unplug and check again before going on.</p><div class="code" data-in="sim" data-name="01_i2c_scan.py"><div class="code-bar"><span><a href="01_i2c_scan.py">01_i2c_scan.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="01_i2c_scan.py">
+# Check the wiring – ask the I2C bus who&#x27;s there
+# Every I2C device answers to an address. The DHT20&#x27;s is 0x38 (56 in decimal).
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+from machine import Pin, I2C
+
+i2c = I2C(1, sda=Pin(14), scl=Pin(15))   # I2C1 on GP14 (SDA) and GP15 (SCL)
+found = i2c.scan()
+print(&quot;Found:&quot;, [hex(address) for address in found])
+if 0x38 in found:
+    print(&quot;DHT20 found at 0x38. Wiring looks good.&quot;)
+else:
+    print(&quot;No DHT20. Unplug USB and check the four sensor wires.&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 01_i2c_scan.py first</summary><pre># Check the wiring – ask the I2C bus who&#x27;s there
+# Every I2C device answers to an address. The DHT20&#x27;s is 0x38 (56 in decimal).
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+from machine import Pin, I2C
+
+i2c = I2C(1, sda=Pin(14), scl=Pin(15))   # I2C1 on GP14 (SDA) and GP15 (SCL)
+found = i2c.scan()
+print(&quot;Found:&quot;, [hex(address) for address in found])
+if 0x38 in found:
+    print(&quot;DHT20 found at 0x38. Wiring looks good.&quot;)
+else:
+    print(&quot;No DHT20. Unplug USB and check the four sensor wires.&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day09/01_i2c_scan.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Download the DHT20 library</h2>
+
+<p>Fetch dht20.py from flrrth/pico-dht20, pinned to a known commit so it can't change under you. It's GPL-3.0 licensed, so it lives in let-it-glow/day09/dht20.py, ignored by git, rather than in this repo.</p><div data-in="real"><div class="shell"><pre>curl -fsSL -o let-it-glow/day09/dht20.py https://raw.githubusercontent.com/flrrth/pico-dht20/0466c0d2638b4406504c6082dd1d89d4c066cc14/dht20/dht20.py &amp;&amp; head -5 let-it-glow/day09/dht20.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Copy it onto the Pico</h2>
+
+<p>The guide does this with Thonny's 'Save as… Raspberry Pi Pico'. mpremote cp does the same: the ':' means 'on the Pico'. ls then shows it there. Scripts you run with mpremote run can now import it.</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote cp let-it-glow/day09/dht20.py :dht20.py + ls</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Dictionaries, before the sensor</h2>
+
+<p>No hardware involved. The same song as a list and as a dictionary: song['year'] is easier to read than song_list[2]. Then change a value, add a key and loop over the keys.</p><div class="code" data-in="sim" data-name="02_dictionary.py"><div class="code-bar"><span><a href="02_dictionary.py">02_dictionary.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="13" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="02_dictionary.py">
+# Lists and dictionaries – no sensor needed
+# A list is found by position. A dictionary is found by name (its &quot;key&quot;).
+song_list = [&quot;Last Christmas&quot;, &quot;Wham!&quot;, 1984]
+song = {&quot;title&quot;: &quot;Last Christmas&quot;, &quot;artist&quot;: &quot;Wham!&quot;, &quot;year&quot;: 1984}
+
+print(song_list[2])      # what&#x27;s at position 2? You have to remember.
+print(song[&quot;year&quot;])      # ask for &quot;year&quot; by name
+song[&quot;year&quot;] = 1986      # change a value
+song[&quot;chart&quot;] = 2        # add a new key
+print(song)
+for key in song:         # loop over the keys
+    print(key, &quot;=&quot;, song[key])
+</textarea></div><div data-in="real"><details><summary>Read 02_dictionary.py first</summary><pre># Lists and dictionaries – no sensor needed
+# A list is found by position. A dictionary is found by name (its &quot;key&quot;).
+song_list = [&quot;Last Christmas&quot;, &quot;Wham!&quot;, 1984]
+song = {&quot;title&quot;: &quot;Last Christmas&quot;, &quot;artist&quot;: &quot;Wham!&quot;, &quot;year&quot;: 1984}
+
+print(song_list[2])      # what&#x27;s at position 2? You have to remember.
+print(song[&quot;year&quot;])      # ask for &quot;year&quot; by name
+song[&quot;year&quot;] = 1986      # change a value
+song[&quot;chart&quot;] = 2        # add a new key
+print(song)
+for key in song:         # loop over the keys
+    print(key, &quot;=&quot;, song[key])
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day09/02_dictionary.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 1: raw readings</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>measure() returns a dictionary, and this prints all five values every five seconds: temperature, its raw ADC number, humidity, its raw number, and crc_ok, which says the data arrived intact.</p><div class="code" data-in="sim" data-name="03_raw_readings.py"><div class="code-bar"><span><a href="03_raw_readings.py">03_raw_readings.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="24" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="03_raw_readings.py">
+# Guide 1 – a simple sensor reading test (Ctrl+C to stop)
+# measure() returns a dictionary: &#x27;t&#x27; temperature, &#x27;rh&#x27; humidity, plus the
+# raw ADC numbers and a check (crc_ok) that the data arrived intact.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+from machine import Pin, I2C
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)       # the guide&#x27;s older library wanted DHT20(0x38, i2c1)
+
+while True:
+    measurements = dht20.measure()   # the guide&#x27;s: dht20.measurements
+    print(measurements[&quot;t&quot;])
+    print(measurements[&quot;t_adc&quot;])
+    print(measurements[&quot;rh&quot;])
+    print(measurements[&quot;rh_adc&quot;])
+    print(measurements[&quot;crc_ok&quot;])
+    print()
+    time.sleep(5)
+</textarea></div><div data-in="real"><details><summary>Read 03_raw_readings.py first</summary><pre># Guide 1 – a simple sensor reading test (Ctrl+C to stop)
+# measure() returns a dictionary: &#x27;t&#x27; temperature, &#x27;rh&#x27; humidity, plus the
+# raw ADC numbers and a check (crc_ok) that the data arrived intact.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+from machine import Pin, I2C
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)       # the guide&#x27;s older library wanted DHT20(0x38, i2c1)
+
+while True:
+    measurements = dht20.measure()   # the guide&#x27;s: dht20.measurements
+    print(measurements[&quot;t&quot;])
+    print(measurements[&quot;t_adc&quot;])
+    print(measurements[&quot;rh&quot;])
+    print(measurements[&quot;rh_adc&quot;])
+    print(measurements[&quot;crc_ok&quot;])
+    print()
+    time.sleep(5)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day09/03_raw_readings.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 2: readable readings</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>round() trims to one decimal place, and an f-string, f"...{value}...", puts the values inside the text. Breathe gently on the sensor and watch the humidity jump.</p><div class="code" data-in="sim" data-name="04_readable.py"><div class="code-bar"><span><a href="04_readable.py">04_readable.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="22" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="04_readable.py">
+# Guide 2 – readable readings (Ctrl+C to stop)
+# round() trims to 1 decimal place; an f-string puts values inside text.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+from machine import Pin, I2C
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)
+
+while True:
+    measurements = dht20.measure()
+    print(&quot;-- Environment ---------&quot;)
+    print(f&quot;Temperature: {round(measurements[&#x27;t&#x27;], 1)}°C&quot;)
+    print(f&quot;Humidity:    {round(measurements[&#x27;rh&#x27;], 1)}%&quot;)
+    print(&quot;------------------------&quot;)
+    print()
+    time.sleep(5)
+</textarea></div><div data-in="real"><details><summary>Read 04_readable.py first</summary><pre># Guide 2 – readable readings (Ctrl+C to stop)
+# round() trims to 1 decimal place; an f-string puts values inside text.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+from machine import Pin, I2C
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)
+
+while True:
+    measurements = dht20.measure()
+    print(&quot;-- Environment ---------&quot;)
+    print(f&quot;Temperature: {round(measurements[&#x27;t&#x27;], 1)}°C&quot;)
+    print(f&quot;Humidity:    {round(measurements[&#x27;rh&#x27;], 1)}%&quot;)
+    print(&quot;------------------------&quot;)
+    print()
+    time.sleep(5)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day09/04_readable.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 3: temperature on the ring</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>A dictionary turns a whole-degree temperature into an LED: 14°C is LED 0, 20°C is LED 6 at the top, 25°C is LED 11. 'not in' catches temperatures with no LED. Note the temperature Activity 2 showed: if your room isn't around 20°C, edit the dictionary to centre it. A warm finger near the sensor moves the light.</p><div class="code" data-in="sim" data-name="05_temperature_ring.py"><div class="code-bar"><span><a href="05_temperature_ring.py">05_temperature_ring.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="05_temperature_ring.py">
+# Guide 3 – temperature indication ring (Ctrl+C to stop)
+# A dictionary turns a whole-degree temperature into an LED number. 20°C is
+# LED 6, top middle. Change the range to suit your room: centre it on what
+# 04_readable.py says. Warm the sensor gently with a finger to move it.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+# Ring as Day 8: 1 DIN -&gt; GP2 (pin 4), 2 5V -&gt; red rail (VBUS), 3 GND -&gt; blue rail.
+from machine import Pin, I2C
+from neopixel import NeoPixel
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)
+ring = NeoPixel(Pin(2), 12)
+
+LEDdict = {
+    14: 0, 15: 1, 16: 2, 17: 3, 18: 4, 19: 5,
+    20: 6, 21: 7, 22: 8, 23: 9, 24: 10, 25: 11,
+}
+
+try:
+    while True:
+        temperature = round(dht20.measure()[&quot;t&quot;])
+        if temperature not in LEDdict:
+            print(temperature, &quot;*** Out of temperature range ***&quot;)
+        else:
+            LEDindex = LEDdict[temperature]
+            print(&quot;Temperature:&quot;, temperature, &quot;LED index:&quot;, LEDindex)
+            ring.fill((0, 0, 0))
+            ring[LEDindex] = (10, 0, 0)
+            ring.write()
+        time.sleep(2)
+except KeyboardInterrupt:
+    ring.fill((0, 0, 0))
+    ring.write()
+    print(&quot;Stopped, ring off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 05_temperature_ring.py first</summary><pre># Guide 3 – temperature indication ring (Ctrl+C to stop)
+# A dictionary turns a whole-degree temperature into an LED number. 20°C is
+# LED 6, top middle. Change the range to suit your room: centre it on what
+# 04_readable.py says. Warm the sensor gently with a finger to move it.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+# Ring as Day 8: 1 DIN -&gt; GP2 (pin 4), 2 5V -&gt; red rail (VBUS), 3 GND -&gt; blue rail.
+from machine import Pin, I2C
+from neopixel import NeoPixel
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)
+ring = NeoPixel(Pin(2), 12)
+
+LEDdict = {
+    14: 0, 15: 1, 16: 2, 17: 3, 18: 4, 19: 5,
+    20: 6, 21: 7, 22: 8, 23: 9, 24: 10, 25: 11,
+}
+
+try:
+    while True:
+        temperature = round(dht20.measure()[&quot;t&quot;])
+        if temperature not in LEDdict:
+            print(temperature, &quot;*** Out of temperature range ***&quot;)
+        else:
+            LEDindex = LEDdict[temperature]
+            print(&quot;Temperature:&quot;, temperature, &quot;LED index:&quot;, LEDindex)
+            ring.fill((0, 0, 0))
+            ring[LEDindex] = (10, 0, 0)
+            ring.write()
+        time.sleep(2)
+except KeyboardInterrupt:
+    ring.fill((0, 0, 0))
+    ring.write()
+    print(&quot;Stopped, ring off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day09/05_temperature_ring.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: colour thermometer</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>The whole ring blends from blue at 15°C to red at 25°C, using the exact reading so it shifts smoothly. min() and max() keep the mix between 0 and 1.</p><div class="code" data-in="sim" data-name="06_colour_thermometer.py"><div class="code-bar"><span><a href="06_colour_thermometer.py">06_colour_thermometer.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="06_colour_thermometer.py">
+# Extra – the whole ring is a thermometer colour (Ctrl+C to stop)
+# Blue when cold, red when warm, blended in between. Uses the exact reading,
+# not a rounded one, so the colour shifts smoothly.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+# Ring as Day 8: 1 DIN -&gt; GP2 (pin 4), 2 5V -&gt; red rail (VBUS), 3 GND -&gt; blue rail.
+from machine import Pin, I2C
+from neopixel import NeoPixel
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)
+ring = NeoPixel(Pin(2), 12)
+COLD = 15.0                   # at or below: all blue
+WARM = 25.0                   # at or above: all red
+BRIGHT = 12                   # keep it gentle
+
+try:
+    while True:
+        t = dht20.measure()[&quot;t&quot;]
+        share = min(max((t - COLD) / (WARM - COLD), 0), 1)   # 0 to 1
+        colour = (round(BRIGHT * share), 0, round(BRIGHT * (1 - share)))
+        ring.fill(colour)
+        ring.write()
+        print(f&quot;{t:.1f}°C -&gt; {colour}&quot;)
+        time.sleep(2)
+except KeyboardInterrupt:
+    ring.fill((0, 0, 0))
+    ring.write()
+    print(&quot;Stopped, ring off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 06_colour_thermometer.py first</summary><pre># Extra – the whole ring is a thermometer colour (Ctrl+C to stop)
+# Blue when cold, red when warm, blended in between. Uses the exact reading,
+# not a rounded one, so the colour shifts smoothly.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+# Ring as Day 8: 1 DIN -&gt; GP2 (pin 4), 2 5V -&gt; red rail (VBUS), 3 GND -&gt; blue rail.
+from machine import Pin, I2C
+from neopixel import NeoPixel
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)
+ring = NeoPixel(Pin(2), 12)
+COLD = 15.0                   # at or below: all blue
+WARM = 25.0                   # at or above: all red
+BRIGHT = 12                   # keep it gentle
+
+try:
+    while True:
+        t = dht20.measure()[&quot;t&quot;]
+        share = min(max((t - COLD) / (WARM - COLD), 0), 1)   # 0 to 1
+        colour = (round(BRIGHT * share), 0, round(BRIGHT * (1 - share)))
+        ring.fill(colour)
+        ring.write()
+        print(f&quot;{t:.1f}°C -&gt; {colour}&quot;)
+        time.sleep(2)
+except KeyboardInterrupt:
+    ring.fill((0, 0, 0))
+    ring.write()
+    print(&quot;Stopped, ring off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day09/06_colour_thermometer.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: humidity gauge</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Day 8's round bar graph again, now 0 to 100% humidity over 12 LEDs. Breathe on the sensor and watch it climb, then slowly fall back.</p><div class="code" data-in="sim" data-name="07_humidity_gauge.py"><div class="code-bar"><span><a href="07_humidity_gauge.py">07_humidity_gauge.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="07_humidity_gauge.py">
+# Extra – humidity as a round bar graph, 0 to 100% over 12 LEDs (Ctrl+C to stop)
+# Breathe on the sensor and watch it climb, then fall back.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+# Ring as Day 8: 1 DIN -&gt; GP2 (pin 4), 2 5V -&gt; red rail (VBUS), 3 GND -&gt; blue rail.
+from machine import Pin, I2C
+from neopixel import NeoPixel
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)
+ring = NeoPixel(Pin(2), 12)
+
+try:
+    while True:
+        rh = dht20.measure()[&quot;rh&quot;]
+        lit = round(rh * 12 / 100)          # 0 to 12 LEDs
+        for led in range(12):
+            ring[led] = (0, 2, 10) if led &lt; lit else (0, 0, 0)
+        ring.write()
+        print(f&quot;Humidity {rh:.1f}% -&gt; {lit} of 12&quot;)
+        time.sleep(1)
+except KeyboardInterrupt:
+    ring.fill((0, 0, 0))
+    ring.write()
+    print(&quot;Stopped, ring off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 07_humidity_gauge.py first</summary><pre># Extra – humidity as a round bar graph, 0 to 100% over 12 LEDs (Ctrl+C to stop)
+# Breathe on the sensor and watch it climb, then fall back.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+# Ring as Day 8: 1 DIN -&gt; GP2 (pin 4), 2 5V -&gt; red rail (VBUS), 3 GND -&gt; blue rail.
+from machine import Pin, I2C
+from neopixel import NeoPixel
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)
+ring = NeoPixel(Pin(2), 12)
+
+try:
+    while True:
+        rh = dht20.measure()[&quot;rh&quot;]
+        lit = round(rh * 12 / 100)          # 0 to 12 LEDs
+        for led in range(12):
+            ring[led] = (0, 2, 10) if led &lt; lit else (0, 0, 0)
+        ring.write()
+        print(f&quot;Humidity {rh:.1f}% -&gt; {lit} of 12&quot;)
+        time.sleep(1)
+except KeyboardInterrupt:
+    ring.fill((0, 0, 0))
+    ring.write()
+    print(&quot;Stopped, ring off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day09/07_humidity_gauge.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: lowest, highest and now</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>The ring remembers: blue is the coldest so far, amber the warmest, red is now. The LED is worked out with a sum instead of a dictionary, and clamped so it can't fall off the ring.</p><div class="code" data-in="sim" data-name="08_min_max.py"><div class="code-bar"><span><a href="08_min_max.py">08_min_max.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="08_min_max.py">
+# Extra – lowest, highest and now, on one ring (Ctrl+C to stop)
+# Blue LED = coldest so far, amber = warmest so far, red = now. Same
+# 14-25°C scale as Guide 3, worked out with sums instead of a dictionary.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+# Ring as Day 8: 1 DIN -&gt; GP2 (pin 4), 2 5V -&gt; red rail (VBUS), 3 GND -&gt; blue rail.
+from machine import Pin, I2C
+from neopixel import NeoPixel
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)
+ring = NeoPixel(Pin(2), 12)
+LOWEST = 14                   # LED 0&#x27;s temperature; LED 11 is LOWEST + 11
+
+def led_for(t):
+    return min(max(round(t) - LOWEST, 0), 11)   # clamp to 0-11
+
+coldest = warmest = dht20.measure()[&quot;t&quot;]
+try:
+    while True:
+        t = dht20.measure()[&quot;t&quot;]
+        coldest = min(coldest, t)
+        warmest = max(warmest, t)
+        ring.fill((0, 0, 0))
+        ring[led_for(coldest)] = (0, 0, 10)
+        ring[led_for(warmest)] = (10, 4, 0)
+        ring[led_for(t)] = (12, 0, 0)       # set last, so &quot;now&quot; wins a tie
+        ring.write()
+        print(f&quot;now {t:.1f}  min {coldest:.1f}  max {warmest:.1f} °C&quot;)
+        time.sleep(2)
+except KeyboardInterrupt:
+    ring.fill((0, 0, 0))
+    ring.write()
+    print(&quot;Stopped, ring off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 08_min_max.py first</summary><pre># Extra – lowest, highest and now, on one ring (Ctrl+C to stop)
+# Blue LED = coldest so far, amber = warmest so far, red = now. Same
+# 14-25°C scale as Guide 3, worked out with sums instead of a dictionary.
+# Wiring: sensor on the right of the breadboard, grille (waffle side) facing you, legs 1-4 left to right:
+#   1 VDD -&gt; 3V3 OUT (pin 36, NOT the red rail: that is 5 V), 2 SDA -&gt; GP14 (pin 19),
+#   3 GND -&gt; GND (pin 18), 4 SCL -&gt; GP15 (pin 20). The Day 7 slider is out.
+# Needs dht20.py on the Pico (the lesson downloads and copies it).
+# Ring as Day 8: 1 DIN -&gt; GP2 (pin 4), 2 5V -&gt; red rail (VBUS), 3 GND -&gt; blue rail.
+from machine import Pin, I2C
+from neopixel import NeoPixel
+from dht20 import DHT20
+import time
+
+i2c1 = I2C(1, sda=Pin(14), scl=Pin(15))
+dht20 = DHT20(i2c1)
+ring = NeoPixel(Pin(2), 12)
+LOWEST = 14                   # LED 0&#x27;s temperature; LED 11 is LOWEST + 11
+
+def led_for(t):
+    return min(max(round(t) - LOWEST, 0), 11)   # clamp to 0-11
+
+coldest = warmest = dht20.measure()[&quot;t&quot;]
+try:
+    while True:
+        t = dht20.measure()[&quot;t&quot;]
+        coldest = min(coldest, t)
+        warmest = max(warmest, t)
+        ring.fill((0, 0, 0))
+        ring[led_for(coldest)] = (0, 0, 10)
+        ring[led_for(warmest)] = (10, 4, 0)
+        ring[led_for(t)] = (12, 0, 0)       # set last, so &quot;now&quot; wins a tie
+        ring.write()
+        print(f&quot;now {t:.1f}  min {coldest:.1f}  max {warmest:.1f} °C&quot;)
+        time.sleep(2)
+except KeyboardInterrupt:
+    ring.fill((0, 0, 0))
+    ring.write()
+    print(&quot;Stopped, ring off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day09/08_min_max.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Turn the ring off</h2>
+
+<p>Addressable LEDs keep their last colour. This sends (0, 0, 0) to all twelve.</p><div class="code" data-in="sim" data-name="a few lines of Python"><div class="code-bar"><span>a few lines of Python</span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="a few lines of Python">
+from machine import Pin
+from neopixel import NeoPixel
+r=NeoPixel(Pin(2), 12)
+r.fill((0, 0, 0))
+r.write()
+print(&#x27;Ring off&#x27;)</textarea></div><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote exec &quot;from machine import Pin; from neopixel import NeoPixel; r=NeoPixel(Pin(2), 12); r.fill((0, 0, 0)); r.write(); print(&#x27;Ring off&#x27;)&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>If the sensor doesn't answer</h2>
+
+<p>1) Scan finds nothing, or OSError ETIMEDOUT / EIO: almost always the wiring. Check legs 2 and 4 are on pins 19 and 20, not one hole out, and that the grille faces you (backwards swaps power and data).  2) ImportError: no module named 'dht20': the library isn't on the Pico. Run the copy step again and check ls shows dht20.py.  3) TypeError about DHT20() arguments, or no attribute 'measurements': that's guide code with the newer library. Use DHT20(i2c) and measure().  4) It worked then stopped: unplug the Pico for a few seconds and plug it back in.  5) Still nothing: the Pi Hut asks you to contact their support.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Day 9 recap</h2>
+
+<p>Your first sensor. Two wires of I2C, one address, a library copied onto the Pico, and a dictionary of results you look up by name. Then a dictionary of your own to turn a temperature into an LED. LEAVE THE CIRCUIT AS IT IS: tomorrow's box has more lights.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Pico"><div id="pico"></div></aside>
+</div>
+<p class="credit"><a href="https://github.com/abuxton/pihut-advent/tree/main/let-it-glow/day09">This day's scripts, notes and terminal lesson</a> are on GitHub.</p>
+<p class="credit">The Pico on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running MicroPython 1.20. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/pihut-advent/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+<nav class="course"><a href="../day08/">Day 8: Rainbow Ring</a><a href="../../">All days</a><a href="../day10/">Day 10: ULTRA Blinky</a></nav>
+</main>
+<script type="application/json" id="circuit">{"parts": [{"type": "ring", "id": "ring", "x": 40, "y": 0, "gpio": 2}, {"type": "dht20", "id": "sensor", "x": 130, "y": 270}], "wires": [[3, "ring.GND"], [4, "ring.DIN"], [40, "ring.V"], [19, "sensor.SDA"], [18, "sensor.GND"], [20, "sensor.SCL"], [36, "sensor.V"]], "fetch": {"dht20.py": "https://raw.githubusercontent.com/flrrth/pico-dht20/0466c0d2638b4406504c6082dd1d89d4c066cc14/dht20/dht20.py"}}</script>
+<script type="module" src="../../web/lesson.js"></script>
+</body>
+</html>

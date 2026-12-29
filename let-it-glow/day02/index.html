@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 2 · Lighting LEDs</title>
+<meta name="description" content="Your first real circuit: an LED and a resistor driven from GP14.">
+<link rel="stylesheet" href="../../web/style.css">
+<link rel="stylesheet" href="../../web/lesson.css">
+<link rel="stylesheet" href="../../web/player/built/player.css">
+</head>
+<!-- Built by web/build.py. Do not edit by hand. -->
+<body class="lesson" data-mode="sim">
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../">Let it Glow</a> · Day 2</div>
+  <h1>Lighting LEDs</h1>
+  <p class="lede">Your first real circuit: an LED and a resistor driven from GP14.</p>
+  <p class="facts"><strong>Box:</strong> 15 mm diffused red "blocky" LED, 100 Ω resistor, 2× male-to-male jumper wires<br><strong>Guide:</strong> <a href="https://thepihut.com/blogs/raspberry-pi-tutorials/let-it-glow-maker-advent-calendar-day-2-lighting-leds">The Pi Hut – Day 2</a></p>
+</header>
+
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Pico</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/pihut-advent">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./let-it-glow/day02/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Pico.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" data-in="both">
+<h2>What's in box #2</h2>
+
+<p>A 15 mm diffused 'blocky' red LED, a 100 ohm resistor and two male-to-male jumper wires. Keep yesterday's Pico seated in the breadboard.</p>
+</section>
+<section class="step" data-in="both">
+<h2>LEDs have a right way round</h2>
+
+<p>LED stands for Light Emitting Diode. A diode only lets current flow one way, so an LED has polarity. The + leg is the anode and the - leg is the cathode. On most LEDs the anode is the longer leg. This blocky LED's legs are the same length, so look for the text on its side: the leg on that side is the anode (+). Wired backwards it just won't light. You haven't broken anything, so turn it round.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Why the resistor?</h2>
+
+<p>An LED on its own will draw as much current as it can get, which is bad for the LED and bad for the Pico's GPIO pin. A resistor in series limits that current. Think of a narrow bit of pipe that slows the flow for the whole circuit. It can go on either side of the LED.<br>
+Ohm's law, current = voltage / resistance, lets you estimate it. The Pico's pin gives 3.3 V and a red LED uses about 2 V of that, leaving about 1.3 V across the resistor. 1.3 V / 100 ohm = 0.013 A, or roughly 13 mA. A bigger resistor (220 or 330 ohm) means less current and a dimmer LED.</p>
+</section>
+<section class="step" data-in="both">
+<h2>How a breadboard is wired inside</h2>
+
+<p>The long red (+) and blue (-) rails run along the edges. In the middle, each numbered column has 5 holes on each side of the centre gap, and those 5 are connected to each other. They are NOT connected across the gap. Two legs in the same 5-hole lane are joined. Two legs in different lanes are not.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Physical pins vs GP numbers</h2>
+
+<p>The Pico has 40 physical pins, numbered 1 to 40 around the board. The GPIO numbers (GP0 to GP28) are different labels. In code you use the GP number: Pin(14) means GP14, which is physical pin 19. Today you'll also use a GND (ground) pin, physical pin 18, right next to it. Check both on <a href="https://pico.pinout.xyz">https://pico.pinout.xyz</a> before you wire anything.</p>
+</section>
+<section class="step" data-in="sim">
+<h2>The circuit is ready</h2>
+
+<p>The Pico on this page is already wired up, on the same pins as the real thing. Trace each wire from its pin to its part before you go on.</p><details><summary>How to build it on a real breadboard</summary><ol class="steps"><li><strong>Unplug the Pico</strong><p>Always disconnect USB before building or changing a circuit. A stray wire on a live board is how magic smoke gets out.</p></li><li><strong>Place the LED</strong><p>Put the LED in the top-left area of the breadboard, away from the Pico. Its legs are wide apart, so it will span with one empty lane between them. Put the anode (+, the text side) on the LEFT.</p></li><li><strong>Place the resistor</strong><p>Put one leg of the resistor in the same lane as the LED's LEFT (anode) leg. Put the other leg in a lane on the other side of the centre gap. Resistors have no polarity, so either way round is fine.</p></li><li><strong>Wire it to the Pico</strong><p>Jumper 1: from the resistor's free lane to GP14 (physical pin 19).<br>
+Jumper 2: from the LED's RIGHT (cathode) leg lane to GND (physical pin 18).<br>
+The circuit is now: GP14 -&gt; resistor -&gt; LED anode -&gt; LED cathode -&gt; GND.</p></li><li><strong>Check before you power up</strong><p>Trace the path with your finger: GP14, resistor, LED + leg, LED - leg, GND. Is the anode (text side) on the resistor side? Are any legs sharing a lane they shouldn't? Happy? Plug the USB cable back in.</p></li></ol></details>
+</section>
+<section class="step" data-in="real">
+<h2>Unplug the Pico</h2>
+
+<p>Always disconnect USB before building or changing a circuit. A stray wire on a live board is how magic smoke gets out.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Place the LED</h2>
+
+<p>Put the LED in the top-left area of the breadboard, away from the Pico. Its legs are wide apart, so it will span with one empty lane between them. Put the anode (+, the text side) on the LEFT.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Place the resistor</h2>
+
+<p>Put one leg of the resistor in the same lane as the LED's LEFT (anode) leg. Put the other leg in a lane on the other side of the centre gap. Resistors have no polarity, so either way round is fine.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Wire it to the Pico</h2>
+
+<p>Jumper 1: from the resistor's free lane to GP14 (physical pin 19).<br>
+Jumper 2: from the LED's RIGHT (cathode) leg lane to GND (physical pin 18).<br>
+The circuit is now: GP14 -&gt; resistor -&gt; LED anode -&gt; LED cathode -&gt; GND.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Check before you power up</h2>
+
+<p>Trace the path with your finger: GP14, resistor, LED + leg, LED - leg, GND. Is the anode (text side) on the resistor side? Are any legs sharing a lane they shouldn't? Happy? Plug the USB cable back in.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Is the Pico there?</h2>
+
+<p>mpremote lists the USB serial devices it can see. You should see one with a Raspberry Pi / MicroPython description.</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote connect list</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Peek at GP14 before we use it</h2>
+
+<p>Printing a Pin shows its current mode. This only looks; it changes nothing.</p><div class="code" data-in="sim" data-name="a few lines of Python"><div class="code-bar"><span>a few lines of Python</span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="a few lines of Python">
+from machine import Pin
+print(Pin(14))</textarea></div><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote exec &quot;from machine import Pin; print(Pin(14))&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 1: light the LED</h2>
+
+<p>Pin(14, Pin.OUT) makes GP14 an output. value(1) sets it HIGH (3.3 V), current flows through your circuit and the LED lights. If it doesn't, see the troubleshooting step later on.</p><div class="code" data-in="sim" data-name="01_light_led.py"><div class="code-bar"><span><a href="01_light_led.py">01_light_led.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="01_light_led.py">
+# Activity 1 – light the block LED
+# Wiring: GP14 (physical pin 19) -&gt; 100 ohm resistor -&gt; LED anode (+, the leg on
+#         the side with the text) ... LED cathode (-) -&gt; GND (physical pin 18)
+from machine import Pin
+
+blockLED = Pin(14, Pin.OUT)   # GP14 is an output: we drive it HIGH or LOW
+
+blockLED.value(1)             # 1 = HIGH = 3.3 V on the pin, so current flows and the LED lights
+print(&quot;Block LED on!&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 01_light_led.py first</summary><pre># Activity 1 – light the block LED
+# Wiring: GP14 (physical pin 19) -&gt; 100 ohm resistor -&gt; LED anode (+, the leg on
+#         the side with the text) ... LED cathode (-) -&gt; GND (physical pin 18)
+from machine import Pin
+
+blockLED = Pin(14, Pin.OUT)   # GP14 is an output: we drive it HIGH or LOW
+
+blockLED.value(1)             # 1 = HIGH = 3.3 V on the pin, so current flows and the LED lights
+print(&quot;Block LED on!&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day02/01_light_led.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 2: both LEDs</h2>
+
+<p>Two Pin objects, two pins: the onboard green LED on GP25 and your red one on GP14. Variable names like green and red are just labels you choose.</p><div class="code" data-in="sim" data-name="02_both_leds.py"><div class="code-bar"><span><a href="02_both_leds.py">02_both_leds.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="02_both_leds.py">
+# Activity 2 – light both LEDs: the onboard one (green) and the block one (red)
+from machine import Pin
+
+green = Pin(25, Pin.OUT)      # onboard LED
+red = Pin(14, Pin.OUT)        # your block LED on GP14
+
+green.value(1)
+red.value(1)
+print(&quot;Both LEDs ON!&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 02_both_leds.py first</summary><pre># Activity 2 – light both LEDs: the onboard one (green) and the block one (red)
+from machine import Pin
+
+green = Pin(25, Pin.OUT)      # onboard LED
+red = Pin(14, Pin.OUT)        # your block LED on GP14
+
+green.value(1)
+red.value(1)
+print(&quot;Both LEDs ON!&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day02/02_both_leds.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 3: flash, the long way</h2>
+
+<p>import time gives you time.sleep(seconds). This turns the LED on and off twice by writing out every step. It works, but it gets boring fast, which is why loops exist.</p><div class="code" data-in="sim" data-name="03_flash_basic.py"><div class="code-bar"><span><a href="03_flash_basic.py">03_flash_basic.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="15" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="03_flash_basic.py">
+# Activity 3 – flashing, the long way: each step written out by hand
+from machine import Pin
+import time                   # the time module gives us sleep()
+
+red = Pin(14, Pin.OUT)
+
+red.value(1)                  # on
+time.sleep(1)                 # wait 1 second
+red.value(0)                  # off
+time.sleep(1)
+red.value(1)
+time.sleep(1)
+red.value(0)
+time.sleep(1)
+</textarea></div><div data-in="real"><details><summary>Read 03_flash_basic.py first</summary><pre># Activity 3 – flashing, the long way: each step written out by hand
+from machine import Pin
+import time                   # the time module gives us sleep()
+
+red = Pin(14, Pin.OUT)
+
+red.value(1)                  # on
+time.sleep(1)                 # wait 1 second
+red.value(0)                  # off
+time.sleep(1)
+red.value(1)
+time.sleep(1)
+red.value(0)
+time.sleep(1)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day02/03_flash_basic.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 4: flash forever with while</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>while True: repeats its indented block forever. Indentation matters in Python: the indented lines are inside the loop. Lines starting with # are comments for humans and Python ignores them.</p><div class="code" data-in="sim" data-name="04_flash_loop.py"><div class="code-bar"><span><a href="04_flash_loop.py">04_flash_loop.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="04_flash_loop.py">
+# Activity 4 – flashing forever with a while loop (Ctrl+C to stop)
+from machine import Pin
+import time
+
+red = Pin(14, Pin.OUT)
+
+while True:                   # True is always true, so this loops forever
+    # Everything indented under the while line is the loop body.
+    # Python uses indentation, not brackets, to decide what&#x27;s inside.
+    red.value(1)
+    time.sleep(0.5)
+    red.value(0)
+    time.sleep(0.5)
+</textarea></div><div data-in="real"><details><summary>Read 04_flash_loop.py first</summary><pre># Activity 4 – flashing forever with a while loop (Ctrl+C to stop)
+from machine import Pin
+import time
+
+red = Pin(14, Pin.OUT)
+
+while True:                   # True is always true, so this loops forever
+    # Everything indented under the while line is the loop body.
+    # Python uses indentation, not brackets, to decide what&#x27;s inside.
+    red.value(1)
+    time.sleep(0.5)
+    red.value(0)
+    time.sleep(0.5)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day02/04_flash_loop.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 5: flash ten times with for and range()</h2>
+
+<p>range(10) counts 0 to 9, so the loop runs ten times. The print isn't indented, so it runs once, after the loop finishes.</p><div class="code" data-in="sim" data-name="05_flash_count.py"><div class="code-bar"><span><a href="05_flash_count.py">05_flash_count.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="05_flash_count.py">
+# Activity 5 – flash a set number of times with a for loop and range()
+from machine import Pin
+import time
+
+red = Pin(14, Pin.OUT)
+
+for i in range(10):           # range(10) gives 0, 1, 2 ... 9: ten goes round the loop
+    red.value(1)
+    time.sleep(0.5)
+    red.value(0)
+    time.sleep(0.5)
+
+print(&quot;Program finished&quot;)     # not indented, so it runs once, after the loop
+</textarea></div><div data-in="real"><details><summary>Read 05_flash_count.py first</summary><pre># Activity 5 – flash a set number of times with a for loop and range()
+from machine import Pin
+import time
+
+red = Pin(14, Pin.OUT)
+
+for i in range(10):           # range(10) gives 0, 1, 2 ... 9: ten goes round the loop
+    red.value(1)
+    time.sleep(0.5)
+    red.value(0)
+    time.sleep(0.5)
+
+print(&quot;Program finished&quot;)     # not indented, so it runs once, after the loop
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day02/05_flash_count.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: Morse code</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>A dictionary maps letters to dots and dashes, and a function, flash(), saves repeating yourself. Edit MESSAGE in let-it-glow/day02/06_sos.py to flash your own name.</p><div class="code" data-in="sim" data-name="06_sos.py"><div class="code-bar"><span><a href="06_sos.py">06_sos.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="06_sos.py">
+# Extra – flash SOS in Morse code on the block LED (Ctrl+C to stop)
+# Change MESSAGE to flash anything you like.
+from machine import Pin
+import time
+
+red = Pin(14, Pin.OUT)
+UNIT = 0.15                   # seconds: a dot is 1 unit, a dash is 3
+MESSAGE = &quot;SOS&quot;
+MORSE = {
+    &quot;A&quot;: &quot;.-&quot;, &quot;B&quot;: &quot;-...&quot;, &quot;C&quot;: &quot;-.-.&quot;, &quot;D&quot;: &quot;-..&quot;, &quot;E&quot;: &quot;.&quot;, &quot;F&quot;: &quot;..-.&quot;,
+    &quot;G&quot;: &quot;--.&quot;, &quot;H&quot;: &quot;....&quot;, &quot;I&quot;: &quot;..&quot;, &quot;J&quot;: &quot;.---&quot;, &quot;K&quot;: &quot;-.-&quot;, &quot;L&quot;: &quot;.-..&quot;,
+    &quot;M&quot;: &quot;--&quot;, &quot;N&quot;: &quot;-.&quot;, &quot;O&quot;: &quot;---&quot;, &quot;P&quot;: &quot;.--.&quot;, &quot;Q&quot;: &quot;--.-&quot;, &quot;R&quot;: &quot;.-.&quot;,
+    &quot;S&quot;: &quot;...&quot;, &quot;T&quot;: &quot;-&quot;, &quot;U&quot;: &quot;..-&quot;, &quot;V&quot;: &quot;...-&quot;, &quot;W&quot;: &quot;.--&quot;, &quot;X&quot;: &quot;-..-&quot;,
+    &quot;Y&quot;: &quot;-.--&quot;, &quot;Z&quot;: &quot;--..&quot;,
+}
+
+def flash(units):
+    red.value(1)
+    time.sleep(UNIT * units)
+    red.value(0)
+    time.sleep(UNIT)          # 1-unit gap between dots and dashes
+
+while True:
+    for letter in MESSAGE.upper():
+        if letter == &quot; &quot;:
+            time.sleep(UNIT * 4)  # word gap is 7 units (3 already waited after the letter)
+            continue
+        for symbol in MORSE.get(letter, &quot;&quot;):
+            flash(1 if symbol == &quot;.&quot; else 3)
+        time.sleep(UNIT * 2)      # 3-unit gap between letters (1 already waited)
+    print(&quot;Sent&quot;, MESSAGE)
+    time.sleep(UNIT * 7)
+</textarea></div><div data-in="real"><details><summary>Read 06_sos.py first</summary><pre># Extra – flash SOS in Morse code on the block LED (Ctrl+C to stop)
+# Change MESSAGE to flash anything you like.
+from machine import Pin
+import time
+
+red = Pin(14, Pin.OUT)
+UNIT = 0.15                   # seconds: a dot is 1 unit, a dash is 3
+MESSAGE = &quot;SOS&quot;
+MORSE = {
+    &quot;A&quot;: &quot;.-&quot;, &quot;B&quot;: &quot;-...&quot;, &quot;C&quot;: &quot;-.-.&quot;, &quot;D&quot;: &quot;-..&quot;, &quot;E&quot;: &quot;.&quot;, &quot;F&quot;: &quot;..-.&quot;,
+    &quot;G&quot;: &quot;--.&quot;, &quot;H&quot;: &quot;....&quot;, &quot;I&quot;: &quot;..&quot;, &quot;J&quot;: &quot;.---&quot;, &quot;K&quot;: &quot;-.-&quot;, &quot;L&quot;: &quot;.-..&quot;,
+    &quot;M&quot;: &quot;--&quot;, &quot;N&quot;: &quot;-.&quot;, &quot;O&quot;: &quot;---&quot;, &quot;P&quot;: &quot;.--.&quot;, &quot;Q&quot;: &quot;--.-&quot;, &quot;R&quot;: &quot;.-.&quot;,
+    &quot;S&quot;: &quot;...&quot;, &quot;T&quot;: &quot;-&quot;, &quot;U&quot;: &quot;..-&quot;, &quot;V&quot;: &quot;...-&quot;, &quot;W&quot;: &quot;.--&quot;, &quot;X&quot;: &quot;-..-&quot;,
+    &quot;Y&quot;: &quot;-.--&quot;, &quot;Z&quot;: &quot;--..&quot;,
+}
+
+def flash(units):
+    red.value(1)
+    time.sleep(UNIT * units)
+    red.value(0)
+    time.sleep(UNIT)          # 1-unit gap between dots and dashes
+
+while True:
+    for letter in MESSAGE.upper():
+        if letter == &quot; &quot;:
+            time.sleep(UNIT * 4)  # word gap is 7 units (3 already waited after the letter)
+            continue
+        for symbol in MORSE.get(letter, &quot;&quot;):
+            flash(1 if symbol == &quot;.&quot; else 3)
+        time.sleep(UNIT * 2)      # 3-unit gap between letters (1 already waited)
+    print(&quot;Sent&quot;, MESSAGE)
+    time.sleep(UNIT * 7)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day02/06_sos.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: fade your LED with PWM</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Day 1's breathe trick, now on your own circuit. The try/except catches Ctrl+C so the script can turn the LED off neatly instead of leaving it half lit.</p><div class="code" data-in="sim" data-name="07_fade.py"><div class="code-bar"><span><a href="07_fade.py">07_fade.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="21" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="07_fade.py">
+# Extra – fade the block LED with PWM, like Day 1&#x27;s breathe but on your own circuit
+# (Ctrl+C to stop)
+from machine import Pin, PWM
+import time
+
+red = PWM(Pin(14))
+red.freq(1000)                # switch on/off 1000 times a second: too fast to see
+
+try:
+    while True:
+        for duty in range(0, 65536, 1024):        # brighter...
+            red.duty_u16(duty)
+            time.sleep_ms(10)
+        for duty in range(65535, -1, -1024):      # ...and dimmer
+            red.duty_u16(duty)
+            time.sleep_ms(10)
+except KeyboardInterrupt:     # Ctrl+C lands here, so we can tidy up
+    red.duty_u16(0)
+    red.deinit()
+    print(&quot;Stopped, LED off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 07_fade.py first</summary><pre># Extra – fade the block LED with PWM, like Day 1&#x27;s breathe but on your own circuit
+# (Ctrl+C to stop)
+from machine import Pin, PWM
+import time
+
+red = PWM(Pin(14))
+red.freq(1000)                # switch on/off 1000 times a second: too fast to see
+
+try:
+    while True:
+        for duty in range(0, 65536, 1024):        # brighter...
+            red.duty_u16(duty)
+            time.sleep_ms(10)
+        for duty in range(65535, -1, -1024):      # ...and dimmer
+            red.duty_u16(duty)
+            time.sleep_ms(10)
+except KeyboardInterrupt:     # Ctrl+C lands here, so we can tidy up
+    red.duty_u16(0)
+    red.deinit()
+    print(&quot;Stopped, LED off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day02/07_fade.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Turn everything off</h2>
+
+<p>Pins keep their last state after a program stops. This sets both LEDs LOW.</p><div class="code" data-in="sim" data-name="a few lines of Python"><div class="code-bar"><span>a few lines of Python</span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="a few lines of Python">
+from machine import Pin
+Pin(14, Pin.OUT).value(0)
+Pin(25, Pin.OUT).value(0)
+print(&#x27;All off&#x27;)</textarea></div><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote exec &quot;from machine import Pin; Pin(14, Pin.OUT).value(0); Pin(25, Pin.OUT).value(0); print(&#x27;All off&#x27;)&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>If the LED didn't light</h2>
+
+<p>1) It's backwards: unplug, turn the LED round, and try again.  2) A leg is in the wrong lane: the resistor must share a lane with the anode, and each jumper must share a lane with the part it connects to.  3) Wrong Pico pin: count again on the pinout. Pin 19 is GP14 and pin 18 is GND.  4) The leg isn't pushed fully into the breadboard.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Day 2 recap</h2>
+
+<p>You learned about LEDs and polarity (anode and cathode), current-limiting resistors and Ohm's law, breadboard lanes, and physical pins versus GP numbers. In code you used the time module, while loops, for loops with range(), comments and indentation, plus a dictionary, a function and PWM in the extras. LEAVE THE CIRCUIT IN PLACE: Day 3 builds on it.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Pico"><div id="pico"></div></aside>
+</div>
+<p class="credit"><a href="https://github.com/abuxton/pihut-advent/tree/main/let-it-glow/day02">This day's scripts, notes and terminal lesson</a> are on GitHub.</p>
+<p class="credit">The Pico on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running MicroPython 1.20. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/pihut-advent/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+<nav class="course"><a href="../day01/">Day 1: Let&#x27;s Get Started</a><a href="../../">All days</a><a href="../day03/">Day 3: Incredible Inputs</a></nav>
+</main>
+<script type="application/json" id="circuit">{"parts": [{"type": "led", "id": "led", "x": 90, "y": 285, "gpio": 14}], "wires": [[18, "led.C"], [19, "led.A"]]}</script>
+<script type="module" src="../../web/lesson.js"></script>
+</body>
+</html>
