@@ -16,9 +16,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "theme"))
+import blog_theme  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 LESSONS = ROOT / "let-it-glow"
 REPO = "https://github.com/abuxton/pihut-advent"
+LESSONS_FILE = ROOT / "web/lessons.json"      # each lesson's date and status, for its card
 CIRCUITS = json.loads((ROOT / "web/circuits.json").read_text())
 MPR = ".venv/bin/python -m mpremote"
 
@@ -258,11 +262,13 @@ HEAD = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
-<link rel="stylesheet" href="{up}web/style.css">
+{icon}
+<link rel="stylesheet" href="{up}web/theme/style.css">
 <link rel="stylesheet" href="{up}web/lesson.css">{more}
 </head>
 <!-- Built by web/build.py. Do not edit by hand. -->
 """
+SITE = "Let it Glow"        # its name in the blog's menu
 
 CREDIT = ('<p class="credit">The Pico on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>\'s open-source simulator, running MicroPython 1.20. '
     'The player is free software under the AGPL 3.0: <a href="{repo}/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>')
@@ -270,6 +276,10 @@ CREDIT = ('<p class="credit">The Pico on this page is simulated by <a href="http
 
 def plain_text(text):
     return html.escape(re.sub(r"<[^>]+>", "", inline(text)))
+
+
+def head(title, description, up="", more=""):
+    return HEAD.format(title=title, description=description, up=up, more=more, icon=blog_theme.ICON)
 
 
 def day_page(info, before, after):
@@ -285,10 +295,11 @@ def day_page(info, before, after):
     nav = '<nav class="course">' + (f'<a href="../{before["day"]}/">Day {before["number"]}: {html.escape(before["title"])}</a>' if before else "<span></span>") \
         + '<a href="../../">All days</a>' + (f'<a href="../{after["day"]}/">Day {after["number"]}: {html.escape(after["title"])}</a>' if after else "<span></span>") + "</nav>"
     config = f'<script type="application/json" id="circuit">{json.dumps(circuit(day)).replace("</", "<" + chr(92) + "/")}</script>\n' if has_sim else ""
-    return HEAD.format(title=f'Day {info["number"]} · {html.escape(info["title"])}', description=plain_text(info["summary"]), up="../../", more='\n<link rel="stylesheet" href="../../web/player/built/player.css">' if has_sim else "") + f"""<body class="lesson{'' if has_sim else ' reading'}" data-mode="{'sim' if has_sim else 'real'}">
+    return head(title=f'Day {info["number"]} · {html.escape(info["title"])}', description=plain_text(info["summary"]), up="../../", more='\n<link rel="stylesheet" href="../../web/player/built/player.css">' if has_sim else "") + f"""<body class="lesson{'' if has_sim else ' reading'}" data-mode="{'sim' if has_sim else 'real'}">
+{blog_theme.frame(SITE, "../../", "../../web/theme", [(f'Day {info["number"]}: {info["title"]}', None)])}
 <main>
 <header class="lesson">
-  <div class="kicker"><a href="../../">Let it Glow</a> · Day {info["number"]}</div>
+  <div class="kicker">Day {info["number"]}</div>
   <h1>{html.escape(info["title"])}</h1>
   <p class="lede">{inline(info["summary"])}</p>
   {facts}
@@ -315,19 +326,21 @@ def day_page(info, before, after):
 """
 
 
-def index_page(days):
+def index_page(days, record):
     def card(info):
         badge = '<span class="badge">In your browser</span>' if info["day"] in CIRCUITS else '<span class="badge draft">Real kit only</span>'
         parts = "" if info["box"].startswith("none") else f"<span>{plain_text(info['box'])}</span>"
         return f"""<article class="card">
   <h3><a href="let-it-glow/{info["day"]}/">Day {info["number"]}: {html.escape(info["title"].replace(" (bonus)", ""))}</a></h3>
   <p class="summary">{re.sub(r"</?a[^>]*>", "", inline(info["summary"]))}</p>
-  <div class="meta">{badge}{parts}</div>
+  <div class="meta">{blog_theme.month(record[info["day"]]["date"])}{badge}{parts}</div>
+  {blog_theme.banner(record[info["day"]]["status"])}
 </article>"""
 
     main = [d for d in days if "." not in d["number"] and int(d["number"]) <= 12]
     bonus = [d for d in days if d not in main]
-    return HEAD.format(title="Let it Glow: Pico lessons in your browser", description="Twelve days of lights and inputs on a Raspberry Pi Pico, step by step, with a simulated Pico in every lesson.", up="", more="") + f"""<body class="board">
+    return head(title="Let it Glow | Opinions of a Shadow Engineer!", description="Twelve days of lights and inputs on a Raspberry Pi Pico, step by step, with a simulated Pico in every lesson.") + f"""<body class="board">
+{blog_theme.frame(SITE, "./", "web/theme")}
 <main>
 <header class="lesson">
   <div class="kicker">Raspberry Pi Pico · MicroPython · {len(days)} lessons</div>
@@ -358,7 +371,9 @@ def index_page(days):
 def pages():
     days = [about(d.parent.name) for d in LESSONS.glob("day*/teach.sh")]
     days.sort(key=lambda d: float(d["number"]))
-    yield ROOT / "index.html", index_page(days)
+    record = blog_theme.lessons(ROOT, LESSONS_FILE, {d["day"]: LESSONS / d["day"] / "teach.sh" for d in days})
+    yield LESSONS_FILE, blog_theme.lessons_text(record)
+    yield ROOT / "index.html", index_page(days, record)
     for i, info in enumerate(days):
         yield LESSONS / info["day"] / "index.html", day_page(info, days[i - 1] if i else None, days[i + 1] if i + 1 < len(days) else None)
 
