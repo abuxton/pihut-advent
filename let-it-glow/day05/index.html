@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 5 · Switch the DIP</title>
+<meta name="description" content="Five switches that stay where you put them, driving Day 4&#x27;s bar graph.">
+<link rel="stylesheet" href="../../web/style.css">
+<link rel="stylesheet" href="../../web/lesson.css">
+<link rel="stylesheet" href="../../web/player/built/player.css">
+</head>
+<!-- Built by web/build.py. Do not edit by hand. -->
+<body class="lesson" data-mode="sim">
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../">Let it Glow</a> · Day 5</div>
+  <h1>Switch the DIP</h1>
+  <p class="lede">Five switches that stay where you put them, driving Day 4's bar graph.</p>
+  <p class="facts"><strong>Box:</strong> 5-way DIP switch, 5× male-to-male jumper wires<br><strong>Guide:</strong> <a href="https://thepihut.com/blogs/raspberry-pi-tutorials/let-it-glow-maker-advent-calendar-day-5-switch-the-dip">The Pi Hut – Day 5</a></p>
+</header>
+
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Pico</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/pihut-advent">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./let-it-glow/day05/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Pico.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" data-in="both">
+<h2>What's in box #5</h2>
+
+<p>A 5-way DIP switch and five male-to-male jumper wires. Today the Day 3 buttons come out and the Day 4 bar graph stays. You'll need five more jumpers than the box gives you, so keep the ones you take off the buttons.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Momentary vs latching</h2>
+
+<p>The Day 3 buttons were MOMENTARY: they only connect while you hold them down. A DIP switch is LATCHING: flick a lever and it stays where you put it until you flick it back. DIP stands for Dual In-line Package, the two rows of legs it shares with many chips. You'll find these setting options inside routers, alarm panels and old PC cards.</p>
+</section>
+<section class="step" data-in="both">
+<h2>How the DIP switch is wired inside</h2>
+
+<p>Five tiny switches in one block, ten legs, five on each side. Each lever has one leg on each side, and ON joins those two legs together. So, like the buttons, the switch straddles the centre gap: each lever then bridges its own pair of lanes, and only when it's ON. The guide doesn't say which way is ON; look for the word ON printed on the switch body.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Same trick as Day 3: pull-downs</h2>
+
+<p>Each switch's top leg goes to the 3.3 V rail and its bottom leg to a GPIO pin. With Pin.PULL_DOWN, the pin reads 0 while the switch is OFF and 1 when it's ON and connecting 3.3 V. Nothing goes to GND: the Pico's internal pull-down takes care of that.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Pins for today</h2>
+
+<p>Switches 1 to 5: GP6 (pin 9), GP5 (pin 7), GP4 (pin 6), GP3 (pin 5) and GP2 (pin 4). Note the jump: pin 8, between GP6 and GP5, is a GND pin, so skip it. The bar graph stays on GP13, GP12, GP11, GP10 and GP9. The 3V3 OUT jumper (pin 36) to the red rail stays too. Check them all on <a href="https://pico.pinout.xyz">https://pico.pinout.xyz</a>.</p>
+</section>
+<section class="step" data-in="sim">
+<h2>The circuit is ready</h2>
+
+<p>The Pico on this page is already wired up, on the same pins as the real thing. Trace each wire from its pin to its part before you go on.</p><details><summary>How to build it on a real breadboard</summary><ol class="steps"><li><strong>Unplug the Pico</strong><p>Disconnect USB before changing anything.</p></li><li><strong>Remove the buttons</strong><p>Take out both Day 3 buttons and their jumpers, and put the buttons back in box #3. KEEP the jumper from 3V3 OUT (pin 36) to the red rail, and keep the spare jumpers handy. Leave the bar graph, network resistor and their wires alone.</p></li><li><strong>Place the DIP switch</strong><p>Fit the DIP switch in the rightmost holes, straddling the centre gap. Line the legs up and press gently and evenly: don't force it, the legs bend easily.</p></li><li><strong>Wire the bottom legs to the Pico</strong><p>Using the five jumpers from today's box, from each bottom leg's lane:<br>
+switch 1 -&gt; GP6 (pin 9), switch 2 -&gt; GP5 (pin 7), switch 3 -&gt; GP4 (pin 6), switch 4 -&gt; GP3 (pin 5), switch 5 -&gt; GP2 (pin 4). Skip pin 8: it's GND.</p></li><li><strong>Wire the top legs to 3.3 V</strong><p>Using spare jumpers from earlier boxes(day 2), connect each top leg's lane to the red (+) 3.3 V rail. Five jumpers, one per switch.</p></li><li><strong>Check before you power up</strong><p>Trace each switch: 3.3 V rail -&gt; top leg -&gt; lever -&gt; bottom leg -&gt; GP pin. Is the bar graph still wired to GP13 to GP9 and its dot pin to GND? Set all five levers OFF. Happy? Plug the USB cable back in.</p></li></ol></details>
+</section>
+<section class="step" data-in="real">
+<h2>Unplug the Pico</h2>
+
+<p>Disconnect USB before changing anything.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Remove the buttons</h2>
+
+<p>Take out both Day 3 buttons and their jumpers, and put the buttons back in box #3. KEEP the jumper from 3V3 OUT (pin 36) to the red rail, and keep the spare jumpers handy. Leave the bar graph, network resistor and their wires alone.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Place the DIP switch</h2>
+
+<p>Fit the DIP switch in the rightmost holes, straddling the centre gap. Line the legs up and press gently and evenly: don't force it, the legs bend easily.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Wire the bottom legs to the Pico</h2>
+
+<p>Using the five jumpers from today's box, from each bottom leg's lane:<br>
+switch 1 -&gt; GP6 (pin 9), switch 2 -&gt; GP5 (pin 7), switch 3 -&gt; GP4 (pin 6), switch 4 -&gt; GP3 (pin 5), switch 5 -&gt; GP2 (pin 4). Skip pin 8: it's GND.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Wire the top legs to 3.3 V</h2>
+
+<p>Using spare jumpers from earlier boxes(day 2), connect each top leg's lane to the red (+) 3.3 V rail. Five jumpers, one per switch.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Check before you power up</h2>
+
+<p>Trace each switch: 3.3 V rail -&gt; top leg -&gt; lever -&gt; bottom leg -&gt; GP pin. Is the bar graph still wired to GP13 to GP9 and its dot pin to GND? Set all five levers OFF. Happy? Plug the USB cable back in.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Is the Pico there?</h2>
+
+<p>mpremote lists the USB serial devices it can see.</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote connect list</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Test the switches before writing a program</h2>
+
+<p>Set switches 1 and 3 ON and the others OFF, then run this. This reads all five once. Expect 1, 0, 1, 0, 0. If a switch reads 1 while it's OFF, it's in sideways or a wire's on the wrong leg. If it reads 0 while it's ON, check its jumper to the rail.</p><div class="code" data-in="sim" data-name="a few lines of Python"><div class="code-bar"><span>a few lines of Python</span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="a few lines of Python">
+from machine import Pin
+d=[Pin(p, Pin.IN, Pin.PULL_DOWN) for p in (6, 5, 4, 3, 2)]
+print(&#x27;Switches 1-5:&#x27;, [x.value() for x in d])</textarea></div><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote exec &quot;from machine import Pin; d=[Pin(p, Pin.IN, Pin.PULL_DOWN) for p in (6, 5, 4, 3, 2)]; print(&#x27;Switches 1-5:&#x27;, [x.value() for x in d])&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 1: which switches are ON?</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Five inputs, five if statements, and a 5-second pause between checks. Flick some switches during the pause and watch the next report change.</p><div class="code" data-in="sim" data-name="01_dip_on.py"><div class="code-bar"><span><a href="01_dip_on.py">01_dip_on.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="01_dip_on.py">
+# Activity 1 – which DIP switches are ON? (Ctrl+C to stop)
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+# Same pull-down idea as Day 3&#x27;s buttons: 0 until the switch connects 3.3 V
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+while True:
+    if dip1.value() == 1:
+        print(&quot;Switch 1: ON&quot;)
+    if dip2.value() == 1:
+        print(&quot;Switch 2: ON&quot;)
+    if dip3.value() == 1:
+        print(&quot;Switch 3: ON&quot;)
+    if dip4.value() == 1:
+        print(&quot;Switch 4: ON&quot;)
+    if dip5.value() == 1:
+        print(&quot;Switch 5: ON&quot;)
+    print(&quot;-------------&quot;)
+    time.sleep(5)             # 5 seconds: time to flick a switch before the next check
+</textarea></div><div data-in="real"><details><summary>Read 01_dip_on.py first</summary><pre># Activity 1 – which DIP switches are ON? (Ctrl+C to stop)
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+# Same pull-down idea as Day 3&#x27;s buttons: 0 until the switch connects 3.3 V
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+while True:
+    if dip1.value() == 1:
+        print(&quot;Switch 1: ON&quot;)
+    if dip2.value() == 1:
+        print(&quot;Switch 2: ON&quot;)
+    if dip3.value() == 1:
+        print(&quot;Switch 3: ON&quot;)
+    if dip4.value() == 1:
+        print(&quot;Switch 4: ON&quot;)
+    if dip5.value() == 1:
+        print(&quot;Switch 5: ON&quot;)
+    print(&quot;-------------&quot;)
+    time.sleep(5)             # 5 seconds: time to flick a switch before the next check
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day05/01_dip_on.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 2: ON or OFF</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>else gives each if a second branch: it runs when the test is false. Now every switch reports, ON or OFF.</p><div class="code" data-in="sim" data-name="02_on_off.py"><div class="code-bar"><span><a href="02_on_off.py">02_on_off.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="02_on_off.py">
+# Activity 2 – ON or OFF for every switch, using else (Ctrl+C to stop)
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+while True:
+    if dip1.value() == 1:
+        print(&quot;Switch 1: ON&quot;)
+    else:                     # else runs when the if test was false
+        print(&quot;Switch 1: OFF&quot;)
+    if dip2.value() == 1:
+        print(&quot;Switch 2: ON&quot;)
+    else:
+        print(&quot;Switch 2: OFF&quot;)
+    if dip3.value() == 1:
+        print(&quot;Switch 3: ON&quot;)
+    else:
+        print(&quot;Switch 3: OFF&quot;)
+    if dip4.value() == 1:
+        print(&quot;Switch 4: ON&quot;)
+    else:
+        print(&quot;Switch 4: OFF&quot;)
+    if dip5.value() == 1:
+        print(&quot;Switch 5: ON&quot;)
+    else:
+        print(&quot;Switch 5: OFF&quot;)
+    print(&quot;-------------&quot;)
+    time.sleep(5)
+</textarea></div><div data-in="real"><details><summary>Read 02_on_off.py first</summary><pre># Activity 2 – ON or OFF for every switch, using else (Ctrl+C to stop)
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+while True:
+    if dip1.value() == 1:
+        print(&quot;Switch 1: ON&quot;)
+    else:                     # else runs when the if test was false
+        print(&quot;Switch 1: OFF&quot;)
+    if dip2.value() == 1:
+        print(&quot;Switch 2: ON&quot;)
+    else:
+        print(&quot;Switch 2: OFF&quot;)
+    if dip3.value() == 1:
+        print(&quot;Switch 3: ON&quot;)
+    else:
+        print(&quot;Switch 3: OFF&quot;)
+    if dip4.value() == 1:
+        print(&quot;Switch 4: ON&quot;)
+    else:
+        print(&quot;Switch 4: OFF&quot;)
+    if dip5.value() == 1:
+        print(&quot;Switch 5: ON&quot;)
+    else:
+        print(&quot;Switch 5: OFF&quot;)
+    print(&quot;-------------&quot;)
+    time.sleep(5)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day05/02_on_off.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 3: switches drive the bar graph</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Each switch controls one segment. The prints are gone and the pause drops to half a second, so the LEDs follow the switches almost straight away. It's long-winded, and the guide says so on purpose: the first extra shows a shorter way.</p><div class="code" data-in="sim" data-name="03_dip_leds.py"><div class="code-bar"><span><a href="03_dip_leds.py">03_dip_leds.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="03_dip_leds.py">
+# Activity 3 – each switch controls one bar graph segment (Ctrl+C to stop)
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+# Bar graph from Day 4: GP13, GP12, GP11, GP10, GP9
+from machine import Pin
+import time
+
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+seg1 = Pin(13, Pin.OUT)
+seg2 = Pin(12, Pin.OUT)
+seg3 = Pin(11, Pin.OUT)
+seg4 = Pin(10, Pin.OUT)
+seg5 = Pin(9, Pin.OUT)
+
+while True:
+    if dip1.value() == 1:
+        seg1.value(1)
+    else:
+        seg1.value(0)
+    if dip2.value() == 1:
+        seg2.value(1)
+    else:
+        seg2.value(0)
+    if dip3.value() == 1:
+        seg3.value(1)
+    else:
+        seg3.value(0)
+    if dip4.value() == 1:
+        seg4.value(1)
+    else:
+        seg4.value(0)
+    if dip5.value() == 1:
+        seg5.value(1)
+    else:
+        seg5.value(0)
+    time.sleep(0.5)           # half a second: feels instant enough for a switch
+</textarea></div><div data-in="real"><details><summary>Read 03_dip_leds.py first</summary><pre># Activity 3 – each switch controls one bar graph segment (Ctrl+C to stop)
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+# Bar graph from Day 4: GP13, GP12, GP11, GP10, GP9
+from machine import Pin
+import time
+
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+seg1 = Pin(13, Pin.OUT)
+seg2 = Pin(12, Pin.OUT)
+seg3 = Pin(11, Pin.OUT)
+seg4 = Pin(10, Pin.OUT)
+seg5 = Pin(9, Pin.OUT)
+
+while True:
+    if dip1.value() == 1:
+        seg1.value(1)
+    else:
+        seg1.value(0)
+    if dip2.value() == 1:
+        seg2.value(1)
+    else:
+        seg2.value(0)
+    if dip3.value() == 1:
+        seg3.value(1)
+    else:
+        seg3.value(0)
+    if dip4.value() == 1:
+        seg4.value(1)
+    else:
+        seg4.value(0)
+    if dip5.value() == 1:
+        seg5.value(1)
+    else:
+        seg5.value(0)
+    time.sleep(0.5)           # half a second: feels instant enough for a switch
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day05/03_dip_leds.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 4: functions pick a pattern</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>def program1(): defines a function: a named, indented block that runs only when you call it with program1(). Switch 1 ON sweeps one way, switch 2 ON sweeps back. elif means 'else if': it's only checked when the if above it was false, so with both ON, switch 1 wins.</p><div class="code" data-in="sim" data-name="04_functions.py"><div class="code-bar"><span><a href="04_functions.py">04_functions.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="04_functions.py">
+# Activity 4 – switches pick a light pattern, using functions (Ctrl+C to stop)
+# Switch 1 ON: sweep one way. Switch 2 ON: sweep back. Both: switch 1 wins.
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+seg1 = Pin(13, Pin.OUT)
+seg2 = Pin(12, Pin.OUT)
+seg3 = Pin(11, Pin.OUT)
+seg4 = Pin(10, Pin.OUT)
+seg5 = Pin(9, Pin.OUT)
+segments = [seg1, seg2, seg3, seg4, seg5]
+
+def program1():               # def defines a function: a named block you can run later
+    for led in segments:      # sweep one way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+def program2():
+    for led in reversed(segments):   # sweep the other way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+while True:
+    if dip1.value() == 1:
+        program1()            # calling the function runs its indented block
+    elif dip2.value() == 1:   # elif = &quot;else if&quot;: only checked if the if above was false
+        program2()
+</textarea></div><div data-in="real"><details><summary>Read 04_functions.py first</summary><pre># Activity 4 – switches pick a light pattern, using functions (Ctrl+C to stop)
+# Switch 1 ON: sweep one way. Switch 2 ON: sweep back. Both: switch 1 wins.
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+seg1 = Pin(13, Pin.OUT)
+seg2 = Pin(12, Pin.OUT)
+seg3 = Pin(11, Pin.OUT)
+seg4 = Pin(10, Pin.OUT)
+seg5 = Pin(9, Pin.OUT)
+segments = [seg1, seg2, seg3, seg4, seg5]
+
+def program1():               # def defines a function: a named block you can run later
+    for led in segments:      # sweep one way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+def program2():
+    for led in reversed(segments):   # sweep the other way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+while True:
+    if dip1.value() == 1:
+        program1()            # calling the function runs its indented block
+    elif dip2.value() == 1:   # elif = &quot;else if&quot;: only checked if the if above was false
+        program2()
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day05/04_functions.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 5a: two switches with and</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>and needs both tests to be true. Switches 1 AND 2 ON sweep one way, and switches 3 AND 4 ON sweep back. One on its own does nothing.</p><div class="code" data-in="sim" data-name="05_and.py"><div class="code-bar"><span><a href="05_and.py">05_and.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="05_and.py">
+# Activity 5a – two switches at once with and (Ctrl+C to stop)
+# Switches 1 AND 2 ON: sweep one way. Switches 3 AND 4 ON: sweep back.
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+seg1 = Pin(13, Pin.OUT)
+seg2 = Pin(12, Pin.OUT)
+seg3 = Pin(11, Pin.OUT)
+seg4 = Pin(10, Pin.OUT)
+seg5 = Pin(9, Pin.OUT)
+segments = [seg1, seg2, seg3, seg4, seg5]
+
+def program1():               # def defines a function: a named block you can run later
+    for led in segments:      # sweep one way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+def program2():
+    for led in reversed(segments):   # sweep the other way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+while True:
+    if dip1.value() == 1 and dip2.value() == 1:     # and: both must be true
+        program1()
+    elif dip3.value() == 1 and dip4.value() == 1:
+        program2()
+</textarea></div><div data-in="real"><details><summary>Read 05_and.py first</summary><pre># Activity 5a – two switches at once with and (Ctrl+C to stop)
+# Switches 1 AND 2 ON: sweep one way. Switches 3 AND 4 ON: sweep back.
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+seg1 = Pin(13, Pin.OUT)
+seg2 = Pin(12, Pin.OUT)
+seg3 = Pin(11, Pin.OUT)
+seg4 = Pin(10, Pin.OUT)
+seg5 = Pin(9, Pin.OUT)
+segments = [seg1, seg2, seg3, seg4, seg5]
+
+def program1():               # def defines a function: a named block you can run later
+    for led in segments:      # sweep one way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+def program2():
+    for led in reversed(segments):   # sweep the other way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+while True:
+    if dip1.value() == 1 and dip2.value() == 1:     # and: both must be true
+        program1()
+    elif dip3.value() == 1 and dip4.value() == 1:
+        program2()
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day05/05_and.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 5b: either switch with or</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>or needs just one test to be true. Now switch 1 OR 2 is enough for the first sweep, and 3 OR 4 for the second.</p><div class="code" data-in="sim" data-name="06_or.py"><div class="code-bar"><span><a href="06_or.py">06_or.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="06_or.py">
+# Activity 5b – either switch with or (Ctrl+C to stop)
+# Switch 1 OR 2 ON: sweep one way. Switch 3 OR 4 ON: sweep back.
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+seg1 = Pin(13, Pin.OUT)
+seg2 = Pin(12, Pin.OUT)
+seg3 = Pin(11, Pin.OUT)
+seg4 = Pin(10, Pin.OUT)
+seg5 = Pin(9, Pin.OUT)
+segments = [seg1, seg2, seg3, seg4, seg5]
+
+def program1():               # def defines a function: a named block you can run later
+    for led in segments:      # sweep one way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+def program2():
+    for led in reversed(segments):   # sweep the other way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+while True:
+    if dip1.value() == 1 or dip2.value() == 1:      # or: either one is enough
+        program1()
+    elif dip3.value() == 1 or dip4.value() == 1:
+        program2()
+</textarea></div><div data-in="real"><details><summary>Read 06_or.py first</summary><pre># Activity 5b – either switch with or (Ctrl+C to stop)
+# Switch 1 OR 2 ON: sweep one way. Switch 3 OR 4 ON: sweep back.
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dip1 = Pin(6, Pin.IN, Pin.PULL_DOWN)
+dip2 = Pin(5, Pin.IN, Pin.PULL_DOWN)
+dip3 = Pin(4, Pin.IN, Pin.PULL_DOWN)
+dip4 = Pin(3, Pin.IN, Pin.PULL_DOWN)
+dip5 = Pin(2, Pin.IN, Pin.PULL_DOWN)
+
+seg1 = Pin(13, Pin.OUT)
+seg2 = Pin(12, Pin.OUT)
+seg3 = Pin(11, Pin.OUT)
+seg4 = Pin(10, Pin.OUT)
+seg5 = Pin(9, Pin.OUT)
+segments = [seg1, seg2, seg3, seg4, seg5]
+
+def program1():               # def defines a function: a named block you can run later
+    for led in segments:      # sweep one way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+def program2():
+    for led in reversed(segments):   # sweep the other way
+        led.value(1)
+        time.sleep(0.1)
+        led.value(0)
+
+while True:
+    if dip1.value() == 1 or dip2.value() == 1:      # or: either one is enough
+        program1()
+    elif dip3.value() == 1 or dip4.value() == 1:
+        program2()
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day05/06_or.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: Activity 3, the short way</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>The same job as Activity 3 in a few lines. A list comprehension builds all five pins in one line. zip() pairs each switch with its segment, and the switch's 0 or 1 goes straight into the LED's value(). No ifs needed.</p><div class="code" data-in="sim" data-name="07_mirror_short.py"><div class="code-bar"><span><a href="07_mirror_short.py">07_mirror_short.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="20" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="07_mirror_short.py">
+# Extra – Activity 3 in a few lines, with lists and zip() (Ctrl+C to stop)
+# The guide says there are more code-efficient ways. This is one.
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dips = [Pin(p, Pin.IN, Pin.PULL_DOWN) for p in (6, 5, 4, 3, 2)]   # a list comprehension
+segments = [Pin(p, Pin.OUT) for p in (13, 12, 11, 10, 9)]
+
+try:
+    while True:
+        for dip, led in zip(dips, segments):   # zip pairs them up: dip 1 with segment 1...
+            led.value(dip.value())             # the switch&#x27;s 0 or 1 goes straight to the LED
+        time.sleep_ms(50)
+except KeyboardInterrupt:
+    for led in segments:
+        led.value(0)
+    print(&quot;Stopped, all off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 07_mirror_short.py first</summary><pre># Extra – Activity 3 in a few lines, with lists and zip() (Ctrl+C to stop)
+# The guide says there are more code-efficient ways. This is one.
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dips = [Pin(p, Pin.IN, Pin.PULL_DOWN) for p in (6, 5, 4, 3, 2)]   # a list comprehension
+segments = [Pin(p, Pin.OUT) for p in (13, 12, 11, 10, 9)]
+
+try:
+    while True:
+        for dip, led in zip(dips, segments):   # zip pairs them up: dip 1 with segment 1...
+            led.value(dip.value())             # the switch&#x27;s 0 or 1 goes straight to the LED
+        time.sleep_ms(50)
+except KeyboardInterrupt:
+    for led in segments:
+        led.value(0)
+    print(&quot;Stopped, all off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day05/07_mirror_short.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: the switches as a binary number</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Day 4's binary counter turned round: you set the bits and the Pico does the sum. Switch 1 is worth 16, then 8, 4, 2 and 1. It prints the number whenever it changes. Somewhere in 0 to 31 is a secret number (it's SECRET in the file): find it and the bar graph celebrates.</p><div class="code" data-in="sim" data-name="08_binary_number.py"><div class="code-bar"><span><a href="08_binary_number.py">08_binary_number.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="08_binary_number.py">
+# Extra – read the five switches as one binary number, 0 to 31 (Ctrl+C to stop)
+# Day 4&#x27;s binary counter, the other way round: you set the bits, the Pico does the sum.
+# Switch 1 is worth 16, switch 2 8, switch 3 4, switch 4 2, switch 5 1.
+# Set SECRET and find it: the bar graph flashes when you hit it.
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dips = [Pin(p, Pin.IN, Pin.PULL_DOWN) for p in (6, 5, 4, 3, 2)]
+segments = [Pin(p, Pin.OUT) for p in (13, 12, 11, 10, 9)]
+SECRET = 25
+
+def read_number():
+    n = 0
+    for dip in dips:
+        n = n * 2 + dip.value()   # shift left one place, add the next bit
+    return n
+
+def celebrate():
+    for _ in range(5):
+        for led in segments:
+            led.toggle()
+        time.sleep(0.15)
+
+last = None
+try:
+    while True:
+        n = read_number()
+        if n != last:             # only print when something changes
+            print(&quot;{:05b} = {:2d}&quot;.format(n, n))
+            if n == SECRET:
+                print(&quot;You found the secret number!&quot;)
+                celebrate()
+            last = n
+        for dip, led in zip(dips, segments):
+            led.value(dip.value())
+        time.sleep_ms(50)
+except KeyboardInterrupt:
+    for led in segments:
+        led.value(0)
+    print(&quot;Stopped, all off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 08_binary_number.py first</summary><pre># Extra – read the five switches as one binary number, 0 to 31 (Ctrl+C to stop)
+# Day 4&#x27;s binary counter, the other way round: you set the bits, the Pico does the sum.
+# Switch 1 is worth 16, switch 2 8, switch 3 4, switch 4 2, switch 5 1.
+# Set SECRET and find it: the bar graph flashes when you hit it.
+# Wiring: 3V3 rail -&gt; top leg of each DIP switch; bottom legs -&gt;
+#   switch 1 GP6 (pin 9), 2 GP5 (pin 7), 3 GP4 (pin 6), 4 GP3 (pin 5), 5 GP2 (pin 4)
+from machine import Pin
+import time
+
+dips = [Pin(p, Pin.IN, Pin.PULL_DOWN) for p in (6, 5, 4, 3, 2)]
+segments = [Pin(p, Pin.OUT) for p in (13, 12, 11, 10, 9)]
+SECRET = 25
+
+def read_number():
+    n = 0
+    for dip in dips:
+        n = n * 2 + dip.value()   # shift left one place, add the next bit
+    return n
+
+def celebrate():
+    for _ in range(5):
+        for led in segments:
+            led.toggle()
+        time.sleep(0.15)
+
+last = None
+try:
+    while True:
+        n = read_number()
+        if n != last:             # only print when something changes
+            print(&quot;{:05b} = {:2d}&quot;.format(n, n))
+            if n == SECRET:
+                print(&quot;You found the secret number!&quot;)
+                celebrate()
+            last = n
+        for dip, led in zip(dips, segments):
+            led.value(dip.value())
+        time.sleep_ms(50)
+except KeyboardInterrupt:
+    for led in segments:
+        led.value(0)
+    print(&quot;Stopped, all off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day05/08_binary_number.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Turn everything off</h2>
+
+<p>Outputs keep their last state when a program stops. This sets all five segments LOW. Switches hold their own position, so set the levers how you like.</p><div class="code" data-in="sim" data-name="a few lines of Python"><div class="code-bar"><span>a few lines of Python</span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="a few lines of Python">
+from machine import Pin
+s=[Pin(p, Pin.OUT) for p in (13, 12, 11, 10, 9)]
+[x.value(0) for x in s]
+print(&#x27;All off&#x27;)</textarea></div><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote exec &quot;from machine import Pin; s=[Pin(p, Pin.OUT) for p in (13, 12, 11, 10, 9)]; [x.value(0) for x in s]; print(&#x27;All off&#x27;)&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>If a switch doesn't work</h2>
+
+<p>1) Reads 1 when OFF: the switch is turned 90 degrees, or a jumper's on the wrong leg.  2) Reads 0 when ON: its top leg isn't connected to the 3.3 V rail, or the rail lost its 3V3 OUT jumper.  3) Wrong switch responds: two GP jumpers are swapped.  4) A lever won't move: support the switch body and use a cocktail stick, not a screwdriver.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Day 5 recap</h2>
+
+<p>You learned how latching switches differ from momentary buttons and how a DIP switch straddles the gap. In code you used else, drove outputs from inputs, defined and called functions, and combined tests with elif, and, and or. The extras added list comprehensions, zip() and reading switches as binary. LEAVE THE CIRCUIT IN PLACE: the guide will say what to keep tomorrow.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Pico"><div id="pico"></div></aside>
+</div>
+<p class="credit"><a href="https://github.com/abuxton/pihut-advent/tree/main/let-it-glow/day05">This day's scripts, notes and terminal lesson</a> are on GitHub.</p>
+<p class="credit">The Pico on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running MicroPython 1.20. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/pihut-advent/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+<nav class="course"><a href="../day04/">Day 4: Brilliant Bar Graphs</a><a href="../../">All days</a><a href="../day06/">Day 6: See the RGB</a></nav>
+</main>
+<script type="application/json" id="circuit">{"parts": [{"type": "dip", "id": "dip", "x": 20, "y": 20, "gpios": [6, 5, 4, 3, 2]}, {"type": "bar", "id": "bar", "x": 20, "y": 200, "gpios": [13, 12, 11, 10, 9]}], "wires": [[36, "dip.V"], [4, "dip.S5"], [5, "dip.S4"], [6, "dip.S3"], [7, "dip.S2"], [9, "dip.S1"], [12, "bar.S5"], [14, "bar.S4"], [15, "bar.S3"], [16, "bar.S2"], [17, "bar.S1"], [18, "bar.GND"]]}</script>
+<script type="module" src="../../web/lesson.js"></script>
+</body>
+</html>

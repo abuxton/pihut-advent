@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 11 · Merry Membrane</title>
+<meta name="description" content="Four keys on a sticky, flat pad. Each key is a switch between the keypad&#x27;s 3.3 V pin and its own GPIO pin, so it reads like the Day 3 buttons. The Day 10 strand stays; the Day 2 block LED comes back.">
+<link rel="stylesheet" href="../../web/style.css">
+<link rel="stylesheet" href="../../web/lesson.css">
+<link rel="stylesheet" href="../../web/player/built/player.css">
+</head>
+<!-- Built by web/build.py. Do not edit by hand. -->
+<body class="lesson" data-mode="sim">
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../">Let it Glow</a> · Day 11</div>
+  <h1>Merry Membrane</h1>
+  <p class="lede">Four keys on a sticky, flat pad. Each key is a switch between the keypad's 3.3 V pin and its own GPIO pin, so it reads like the Day 3 buttons. The Day 10 strand stays; the Day 2 block LED comes back.</p>
+  <p class="facts"><strong>Box:</strong> 1×4 membrane keypad, 5-way extra-long header strip, 5× male-to-male jumper wires<br><strong>Guide:</strong> <a href="https://thepihut.com/blogs/raspberry-pi-tutorials/let-it-glow-maker-advent-calendar-day-11-merry-membrane">The Pi Hut – Day 11</a></p>
+</header>
+<div class="warn"><strong>Warning:</strong> activity 3 and the vault extra flash the lights.</div>
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Pico</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/pihut-advent">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./let-it-glow/day11/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Pico.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" data-in="both">
+<h2>What's in box #11</h2>
+
+<p>A 1x4 membrane keypad (a flat, sticky-backed pad with four keys and a ribbon tail), a 5-way extra-long header strip to plug it into the breadboard, and five male-to-male jumper wires.</p>
+</section>
+<section class="step" data-in="both">
+<h2>How the keypad works</h2>
+
+<p>The ribbon has five wires. Pin 1 is shared by all four keys; pins 2 to 5 are one per key. Pressing a key joins pin 1 to that key's pin. Put 3.3 V on pin 1, set each GPIO with Pin.PULL_DOWN so it sits at 0, and a pressed key reads 1. It's four Day 3 buttons on a sticker. Bigger keypads have several row pins and need scanning; this one has one row, so it doesn't.</p>
+</section>
+<section class="step" data-in="both">
+<h2>The keys aren't in order</h2>
+
+<p>Keypad pin 2 is key 2, but pin 3 is key 1, pin 4 is key 4 and pin 5 is key 3. So key 1 is GP11, key 2 GP10, key 3 GP13 and key 4 GP12. The scripts match. Some keypads are wired the other way round; 00_key_finder.py tells you which GPIO each of yours is on.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Stopping a script: BOOTSEL or Ctrl+C</h2>
+
+<p>As on Day 10, the looping scripts stop with Ctrl+C in the terminal or the BOOTSEL button on the Pico. pause() checks the button every 10 ms while it waits. Don't hold BOOTSEL while plugging the Pico in: that starts firmware mode.</p>
+</section>
+<section class="step" data-in="sim">
+<h2>The circuit is ready</h2>
+
+<p>The Pico on this page is already wired up, on the same pins as the real thing. Trace each wire from its pin to its part before you go on.</p><details><summary>How to build it on a real breadboard</summary><ol class="steps"><li><strong>Unplug the Pico</strong><p>Disconnect USB before changing anything.</p></li><li><strong>Slider out, strand stays</strong><p>Take out the Day 10 slider and its three wires. Leave the strand exactly where it is: striped wire to VBUS (pin 40), middle to GP2 (pin 4), right to GND (pin 3).</p></li><li><strong>Fit the keypad</strong><p>Push the long header strip into the keypad's socket. It won't go all the way in: don't force it if there's a gap. Plug the other end into the breadboard roughly where the slider was. Pin 1 is on the left. The header only sits in the socket by friction, and pressing keys tugs the ribbon loose. Taping the ribbon to the desk helps. From activity 2 on, the scripts print 'keys 1 2 3 4: ...' on every change, so you can see which keys are getting through.</p></li><li><strong>Wire the keypad</strong><p>Keypad pin 1 -&gt; 3V3 OUT (physical pin 36).<br>
+Keypad pin 2 -&gt; GP10 (physical pin 14).<br>
+Keypad pin 3 -&gt; GP11 (physical pin 15).<br>
+Keypad pin 4 -&gt; GP12 (physical pin 16).<br>
+Keypad pin 5 -&gt; GP13 (physical pin 17).</p></li><li><strong>Bring back the block LED</strong><p>The Day 2 red block LED goes top left of the breadboard. The text side is the anode (+).<br>
+Resistor: from the anode's lane, across the centre gap.<br>
+Jumper: resistor -&gt; GP6 (physical pin 9).<br>
+Jumper: cathode (-) -&gt; GND (physical pin 8).<br>
+Day 2's 100 ohm resistor is ideal; anything up to about 330 ohm works, a little dimmer.</p></li><li><strong>Check before you power up</strong><p>Keypad pin 1 is on 3V3 (pin 36), not VBUS. The strand's striped wire is still on pin 40. The LED's text side faces the resistor. Happy? Plug the USB cable back in.</p></li></ol></details>
+</section>
+<section class="step" data-in="real">
+<h2>Unplug the Pico</h2>
+
+<p>Disconnect USB before changing anything.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Slider out, strand stays</h2>
+
+<p>Take out the Day 10 slider and its three wires. Leave the strand exactly where it is: striped wire to VBUS (pin 40), middle to GP2 (pin 4), right to GND (pin 3).</p>
+</section>
+<section class="step" data-in="real">
+<h2>Fit the keypad</h2>
+
+<p>Push the long header strip into the keypad's socket. It won't go all the way in: don't force it if there's a gap. Plug the other end into the breadboard roughly where the slider was. Pin 1 is on the left. The header only sits in the socket by friction, and pressing keys tugs the ribbon loose. Taping the ribbon to the desk helps. From activity 2 on, the scripts print 'keys 1 2 3 4: ...' on every change, so you can see which keys are getting through.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Wire the keypad</h2>
+
+<p>Keypad pin 1 -&gt; 3V3 OUT (physical pin 36).<br>
+Keypad pin 2 -&gt; GP10 (physical pin 14).<br>
+Keypad pin 3 -&gt; GP11 (physical pin 15).<br>
+Keypad pin 4 -&gt; GP12 (physical pin 16).<br>
+Keypad pin 5 -&gt; GP13 (physical pin 17).</p>
+</section>
+<section class="step" data-in="real">
+<h2>Bring back the block LED</h2>
+
+<p>The Day 2 red block LED goes top left of the breadboard. The text side is the anode (+).<br>
+Resistor: from the anode's lane, across the centre gap.<br>
+Jumper: resistor -&gt; GP6 (physical pin 9).<br>
+Jumper: cathode (-) -&gt; GND (physical pin 8).<br>
+Day 2's 100 ohm resistor is ideal; anything up to about 330 ohm works, a little dimmer.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Check before you power up</h2>
+
+<p>Keypad pin 1 is on 3V3 (pin 36), not VBUS. The strand's striped wire is still on pin 40. The LED's text side faces the resistor. Happy? Plug the USB cable back in.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Is the Pico there?</h2>
+
+<p>mpremote lists the USB serial devices it can see.</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote connect list</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Which key is which?</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>Press keys 1 to 4 in turn. It prints the GPIO that went to 1 and what the guide calls that key. If they don't match, your keypad is wired differently: swap the pin numbers at the top of each script.</p><div class="code" data-in="sim" data-name="00_key_finder.py"><div class="code-bar"><span><a href="00_key_finder.py">00_key_finder.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="00_key_finder.py">
+# Extra – which pin is which key? Press each key and read off its GPIO (BOOTSEL or Ctrl+C to stop)
+# The keypad&#x27;s pins aren&#x27;t in key order: the guide has key 1 on GP11, key 2 on GP10,
+# key 3 on GP13 and key 4 on GP12. Some keypads are wired the other way round, so check yours.
+# Wiring: strand stays from Day 10, slider out. Keypad pins, left to right:
+#   1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+# PULL_DOWN holds each pin at 0 until a key joins it to 3.3 V.
+pins = {gp: Pin(gp, Pin.IN, Pin.PULL_DOWN) for gp in (10, 11, 12, 13)}
+expected = {11: 1, 10: 2, 13: 3, 12: 4}   # the guide&#x27;s mapping
+
+print(&quot;Press each key in turn, 1 to 4&quot;)
+was_down = set()
+try:
+    while True:
+        down = {gp for gp, pin in pins.items() if pin.value() == 1}
+        for gp in sorted(down - was_down):     # only keys that have just gone down
+            print(&quot;GP%d is down: the guide calls that key %d&quot; % (gp, expected[gp]))
+        was_down = down
+        pause(20)
+except KeyboardInterrupt:
+    print(&quot;Stopped&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 00_key_finder.py first</summary><pre># Extra – which pin is which key? Press each key and read off its GPIO (BOOTSEL or Ctrl+C to stop)
+# The keypad&#x27;s pins aren&#x27;t in key order: the guide has key 1 on GP11, key 2 on GP10,
+# key 3 on GP13 and key 4 on GP12. Some keypads are wired the other way round, so check yours.
+# Wiring: strand stays from Day 10, slider out. Keypad pins, left to right:
+#   1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+# PULL_DOWN holds each pin at 0 until a key joins it to 3.3 V.
+pins = {gp: Pin(gp, Pin.IN, Pin.PULL_DOWN) for gp in (10, 11, 12, 13)}
+expected = {11: 1, 10: 2, 13: 3, 12: 4}   # the guide&#x27;s mapping
+
+print(&quot;Press each key in turn, 1 to 4&quot;)
+was_down = set()
+try:
+    while True:
+        down = {gp for gp, pin in pins.items() if pin.value() == 1}
+        for gp in sorted(down - was_down):     # only keys that have just gone down
+            print(&quot;GP%d is down: the guide calls that key %d&quot; % (gp, expected[gp]))
+        was_down = down
+        pause(20)
+except KeyboardInterrupt:
+    print(&quot;Stopped&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day11/00_key_finder.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 1: keypad test</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>Four inputs with PULL_DOWN, checked in a loop. Press a key and it prints its number. Hold one: it prints again every 0.3 s. Activity 4 fixes that.</p><div class="code" data-in="sim" data-name="01_keypad_test.py"><div class="code-bar"><span><a href="01_keypad_test.py">01_keypad_test.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="01_keypad_test.py">
+# Guide 1 – print which key is pressed (BOOTSEL or Ctrl+C to stop)
+# Each key joins the 3.3 V pin to its own GPIO. PULL_DOWN keeps the GPIO at 0
+# until then, so a pressed key reads 1.
+# Wiring: strand stays from Day 10, slider out. Keypad pins, left to right:
+#   1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+key1 = Pin(11, Pin.IN, Pin.PULL_DOWN)
+key2 = Pin(10, Pin.IN, Pin.PULL_DOWN)
+key3 = Pin(13, Pin.IN, Pin.PULL_DOWN)
+key4 = Pin(12, Pin.IN, Pin.PULL_DOWN)
+
+print(&quot;Press a key&quot;)
+try:
+    while True:
+        if key1.value() == 1:
+            print(&quot;Button 1&quot;)
+        if key2.value() == 1:
+            print(&quot;Button 2&quot;)
+        if key3.value() == 1:
+            print(&quot;Button 3&quot;)
+        if key4.value() == 1:
+            print(&quot;Button 4&quot;)
+        pause(300)   # hold a key and it prints again every 0.3 s: activity 4 fixes that
+except KeyboardInterrupt:
+    print(&quot;Stopped&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 01_keypad_test.py first</summary><pre># Guide 1 – print which key is pressed (BOOTSEL or Ctrl+C to stop)
+# Each key joins the 3.3 V pin to its own GPIO. PULL_DOWN keeps the GPIO at 0
+# until then, so a pressed key reads 1.
+# Wiring: strand stays from Day 10, slider out. Keypad pins, left to right:
+#   1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+key1 = Pin(11, Pin.IN, Pin.PULL_DOWN)
+key2 = Pin(10, Pin.IN, Pin.PULL_DOWN)
+key3 = Pin(13, Pin.IN, Pin.PULL_DOWN)
+key4 = Pin(12, Pin.IN, Pin.PULL_DOWN)
+
+print(&quot;Press a key&quot;)
+try:
+    while True:
+        if key1.value() == 1:
+            print(&quot;Button 1&quot;)
+        if key2.value() == 1:
+            print(&quot;Button 2&quot;)
+        if key3.value() == 1:
+            print(&quot;Button 3&quot;)
+        if key4.value() == 1:
+            print(&quot;Button 4&quot;)
+        pause(300)   # hold a key and it prints again every 0.3 s: activity 4 fixes that
+except KeyboardInterrupt:
+    print(&quot;Stopped&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day11/01_keypad_test.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 2: colour selector</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>blinky1(colour1, colour2) takes two colours as arguments: evens get the first, odds the second. Keys 1 to 3 pick a pair, key 4 turns the strand off. One function, four uses. DEBUG is on: every time a key goes up or down it prints 'keys 1 2 3 4: 0 1 0 0'. Press a key and its number stays 0? The Pico isn't seeing it: push the keypad header back into its socket and try again, no need to restart.</p><div class="code" data-in="sim" data-name="02_colour_selector.py"><div class="code-bar"><span><a href="02_colour_selector.py">02_colour_selector.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="02_colour_selector.py">
+# Guide 2 – each key picks a pair of colours for the strand (BOOTSEL or Ctrl+C to stop)
+# blinky1() takes two colours as arguments: evens get the first, odds the second.
+# Key 4 turns the strand off. DEBUG prints every key change, to check the keypad is seen.
+# Wiring: strand stays from Day 10 (striped 5V -&gt; VBUS pin 40, DIN -&gt; GP2 pin 4, GND -&gt; pin 3).
+# Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+# Colours wrong? Run let-it-glow/day10/00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+GPIOnumber = 2
+LEDcount = 15
+
+key1 = Pin(11, Pin.IN, Pin.PULL_DOWN)
+key2 = Pin(10, Pin.IN, Pin.PULL_DOWN)
+key3 = Pin(13, Pin.IN, Pin.PULL_DOWN)
+key4 = Pin(12, Pin.IN, Pin.PULL_DOWN)
+
+DEBUG = True   # print every change on the key pins: is the keypad being seen at all?
+last_seen = None
+
+def debug_keys():
+    # Prints the four keys as 0 (up) or 1 (down) whenever any of them changes.
+    # A key you&#x27;re pressing that stays 0 isn&#x27;t reaching the Pico: push the header back in.
+    global last_seen
+    seen = (key1.value(), key2.value(), key3.value(), key4.value())
+    if DEBUG and seen != last_seen:
+        print(&quot;keys 1 2 3 4:&quot;, *seen)
+    last_seen = seen
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+off = (0, 0, 0)
+green = (0, 50, 0)
+blue = (0, 0, 50)
+white = (30, 30, 30)
+yellow = (50, 40, 0)
+pink = (50, 10, 25)
+aqua = (0, 40, 40)
+
+def blinky1(colour1, colour2):
+    for ledindex in range(LEDcount):
+        if ledindex % 2 == 0:
+            strand[ledindex] = colour1
+        else:
+            strand[ledindex] = colour2
+        strand.write()        # one LED at a time, so you see it fill along
+
+strand.fill(off)
+strand.write()
+print(&quot;Keys 1-3 pick colours, key 4 turns the strand off&quot;)
+
+try:
+    while True:
+        pause(100)
+        debug_keys()
+        if key1.value() == 1:
+            print(&quot;Key 1: aqua and green&quot;)
+            blinky1(aqua, green)
+        elif key2.value() == 1:
+            print(&quot;Key 2: white and blue&quot;)
+            blinky1(white, blue)
+        elif key3.value() == 1:
+            print(&quot;Key 3: yellow and pink&quot;)
+            blinky1(yellow, pink)
+        elif key4.value() == 1:
+            print(&quot;Key 4: off&quot;)
+            blinky1(off, off)
+except KeyboardInterrupt:
+    strand.fill(off)
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 02_colour_selector.py first</summary><pre># Guide 2 – each key picks a pair of colours for the strand (BOOTSEL or Ctrl+C to stop)
+# blinky1() takes two colours as arguments: evens get the first, odds the second.
+# Key 4 turns the strand off. DEBUG prints every key change, to check the keypad is seen.
+# Wiring: strand stays from Day 10 (striped 5V -&gt; VBUS pin 40, DIN -&gt; GP2 pin 4, GND -&gt; pin 3).
+# Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+# Colours wrong? Run let-it-glow/day10/00_colour_order.py to find your strand&#x27;s ORDER.
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+GPIOnumber = 2
+LEDcount = 15
+
+key1 = Pin(11, Pin.IN, Pin.PULL_DOWN)
+key2 = Pin(10, Pin.IN, Pin.PULL_DOWN)
+key3 = Pin(13, Pin.IN, Pin.PULL_DOWN)
+key4 = Pin(12, Pin.IN, Pin.PULL_DOWN)
+
+DEBUG = True   # print every change on the key pins: is the keypad being seen at all?
+last_seen = None
+
+def debug_keys():
+    # Prints the four keys as 0 (up) or 1 (down) whenever any of them changes.
+    # A key you&#x27;re pressing that stays 0 isn&#x27;t reaching the Pico: push the header back in.
+    global last_seen
+    seen = (key1.value(), key2.value(), key3.value(), key4.value())
+    if DEBUG and seen != last_seen:
+        print(&quot;keys 1 2 3 4:&quot;, *seen)
+    last_seen = seen
+
+strand = NeoPixel(Pin(GPIOnumber), LEDcount)
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+off = (0, 0, 0)
+green = (0, 50, 0)
+blue = (0, 0, 50)
+white = (30, 30, 30)
+yellow = (50, 40, 0)
+pink = (50, 10, 25)
+aqua = (0, 40, 40)
+
+def blinky1(colour1, colour2):
+    for ledindex in range(LEDcount):
+        if ledindex % 2 == 0:
+            strand[ledindex] = colour1
+        else:
+            strand[ledindex] = colour2
+        strand.write()        # one LED at a time, so you see it fill along
+
+strand.fill(off)
+strand.write()
+print(&quot;Keys 1-3 pick colours, key 4 turns the strand off&quot;)
+
+try:
+    while True:
+        pause(100)
+        debug_keys()
+        if key1.value() == 1:
+            print(&quot;Key 1: aqua and green&quot;)
+            blinky1(aqua, green)
+        elif key2.value() == 1:
+            print(&quot;Key 2: white and blue&quot;)
+            blinky1(white, blue)
+        elif key3.value() == 1:
+            print(&quot;Key 3: yellow and pink&quot;)
+            blinky1(yellow, pink)
+        elif key4.value() == 1:
+            print(&quot;Key 4: off&quot;)
+            blinky1(off, off)
+except KeyboardInterrupt:
+    strand.fill(off)
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day11/02_colour_selector.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 3: push to flash</h2>
+<p class="hints"><span class="flash">Flashing lights</span><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>A while loop inside the main loop keeps going for as long as its key is held. Each key sets a different flash time, from 1 second down to 0.05.</p><div class="code" data-in="sim" data-name="03_push_to_flash.py"><div class="code-bar"><span><a href="03_push_to_flash.py">03_push_to_flash.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="03_push_to_flash.py">
+# Guide 3 – hold a key to flash the block LED; each key is a different speed (FLASHING, BOOTSEL or Ctrl+C to stop)
+# A while loop *inside* the main loop keeps running for as long as its key is held.
+# DEBUG prints every key change, to check the keypad is seen.
+# Wiring: block LED is back from Day 2: GP6 (pin 9) -&gt; resistor -&gt; anode (text side),
+#   cathode -&gt; GND (pin 8). Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14),
+#   3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+key1 = Pin(11, Pin.IN, Pin.PULL_DOWN)
+key2 = Pin(10, Pin.IN, Pin.PULL_DOWN)
+key3 = Pin(13, Pin.IN, Pin.PULL_DOWN)
+key4 = Pin(12, Pin.IN, Pin.PULL_DOWN)
+blockLED = Pin(6, Pin.OUT)
+
+DEBUG = True   # print every change on the key pins: is the keypad being seen at all?
+last_seen = None
+
+def debug_keys():
+    # Prints the four keys as 0 (up) or 1 (down) whenever any of them changes.
+    # A key you&#x27;re pressing that stays 0 isn&#x27;t reaching the Pico: push the header back in.
+    global last_seen
+    seen = (key1.value(), key2.value(), key3.value(), key4.value())
+    if DEBUG and seen != last_seen:
+        print(&quot;keys 1 2 3 4:&quot;, *seen)
+    last_seen = seen
+
+flash = 0   # seconds on, then the same off
+
+def program1():
+    debug_keys()
+    blockLED.value(1)
+    pause(int(flash * 1000))
+    blockLED.value(0)
+    pause(int(flash * 1000))
+
+print(&quot;Hold a key: 1 is slow, 4 is frantic&quot;)
+try:
+    while True:
+        while key1.value() == 1:
+            flash = 1
+            program1()
+        while key2.value() == 1:
+            flash = 0.5
+            program1()
+        while key3.value() == 1:
+            flash = 0.1
+            program1()
+        while key4.value() == 1:
+            flash = 0.05
+            program1()
+        debug_keys()
+        pause(10)   # nothing held: check again shortly (and keep BOOTSEL working)
+except KeyboardInterrupt:
+    blockLED.value(0)
+    print(&quot;Stopped, LED off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 03_push_to_flash.py first</summary><pre># Guide 3 – hold a key to flash the block LED; each key is a different speed (FLASHING, BOOTSEL or Ctrl+C to stop)
+# A while loop *inside* the main loop keeps running for as long as its key is held.
+# DEBUG prints every key change, to check the keypad is seen.
+# Wiring: block LED is back from Day 2: GP6 (pin 9) -&gt; resistor -&gt; anode (text side),
+#   cathode -&gt; GND (pin 8). Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14),
+#   3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+key1 = Pin(11, Pin.IN, Pin.PULL_DOWN)
+key2 = Pin(10, Pin.IN, Pin.PULL_DOWN)
+key3 = Pin(13, Pin.IN, Pin.PULL_DOWN)
+key4 = Pin(12, Pin.IN, Pin.PULL_DOWN)
+blockLED = Pin(6, Pin.OUT)
+
+DEBUG = True   # print every change on the key pins: is the keypad being seen at all?
+last_seen = None
+
+def debug_keys():
+    # Prints the four keys as 0 (up) or 1 (down) whenever any of them changes.
+    # A key you&#x27;re pressing that stays 0 isn&#x27;t reaching the Pico: push the header back in.
+    global last_seen
+    seen = (key1.value(), key2.value(), key3.value(), key4.value())
+    if DEBUG and seen != last_seen:
+        print(&quot;keys 1 2 3 4:&quot;, *seen)
+    last_seen = seen
+
+flash = 0   # seconds on, then the same off
+
+def program1():
+    debug_keys()
+    blockLED.value(1)
+    pause(int(flash * 1000))
+    blockLED.value(0)
+    pause(int(flash * 1000))
+
+print(&quot;Hold a key: 1 is slow, 4 is frantic&quot;)
+try:
+    while True:
+        while key1.value() == 1:
+            flash = 1
+            program1()
+        while key2.value() == 1:
+            flash = 0.5
+            program1()
+        while key3.value() == 1:
+            flash = 0.1
+            program1()
+        while key4.value() == 1:
+            flash = 0.05
+            program1()
+        debug_keys()
+        pause(10)   # nothing held: check again shortly (and keep BOOTSEL working)
+except KeyboardInterrupt:
+    blockLED.value(0)
+    print(&quot;Stopped, LED off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day11/03_push_to_flash.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 4: one press, one print</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>state is 0 while waiting. A press prints and sets it to 1, and nothing more is read until key1.value() == key2.value() == key3.value() == key4.value() == 0: Python's chained comparison, true only when every key is up. Hold a key now: one print.</p><div class="code" data-in="sim" data-name="04_one_press_one_print.py"><div class="code-bar"><span><a href="04_one_press_one_print.py">04_one_press_one_print.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="04_one_press_one_print.py">
+# Guide 4 – one press, one print, however long you hold it (BOOTSEL or Ctrl+C to stop)
+# state remembers whether a key is already down. 0: waiting for a press.
+# 1: a key was pressed; wait until every key is up before listening again.
+# Wiring: keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15),
+#   4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+key1 = Pin(11, Pin.IN, Pin.PULL_DOWN)
+key2 = Pin(10, Pin.IN, Pin.PULL_DOWN)
+key3 = Pin(13, Pin.IN, Pin.PULL_DOWN)
+key4 = Pin(12, Pin.IN, Pin.PULL_DOWN)
+
+state = 0
+
+print(&quot;Press a key, then try holding one&quot;)
+try:
+    while True:
+        pause(100)
+        if state == 0:
+            if key1.value() == 1:
+                print(&quot;Button 1&quot;)
+                state = 1
+            elif key2.value() == 1:
+                print(&quot;Button 2&quot;)
+                state = 1
+            elif key3.value() == 1:
+                print(&quot;Button 3&quot;)
+                state = 1
+            elif key4.value() == 1:
+                print(&quot;Button 4&quot;)
+                state = 1
+        # Chained comparison: true only when all four read 0, every key is up
+        elif state == 1 and key1.value() == key2.value() == key3.value() == key4.value() == 0:
+            state = 0
+except KeyboardInterrupt:
+    print(&quot;Stopped&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 04_one_press_one_print.py first</summary><pre># Guide 4 – one press, one print, however long you hold it (BOOTSEL or Ctrl+C to stop)
+# state remembers whether a key is already down. 0: waiting for a press.
+# 1: a key was pressed; wait until every key is up before listening again.
+# Wiring: keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15),
+#   4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+key1 = Pin(11, Pin.IN, Pin.PULL_DOWN)
+key2 = Pin(10, Pin.IN, Pin.PULL_DOWN)
+key3 = Pin(13, Pin.IN, Pin.PULL_DOWN)
+key4 = Pin(12, Pin.IN, Pin.PULL_DOWN)
+
+state = 0
+
+print(&quot;Press a key, then try holding one&quot;)
+try:
+    while True:
+        pause(100)
+        if state == 0:
+            if key1.value() == 1:
+                print(&quot;Button 1&quot;)
+                state = 1
+            elif key2.value() == 1:
+                print(&quot;Button 2&quot;)
+                state = 1
+            elif key3.value() == 1:
+                print(&quot;Button 3&quot;)
+                state = 1
+            elif key4.value() == 1:
+                print(&quot;Button 4&quot;)
+                state = 1
+        # Chained comparison: true only when all four read 0, every key is up
+        elif state == 1 and key1.value() == key2.value() == key3.value() == key4.value() == 0:
+            state = 0
+except KeyboardInterrupt:
+    print(&quot;Stopped&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day11/04_one_press_one_print.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 5: the secret present list</h2>
+
+<p>Each press is appended to the list userentry. Once it holds four, it's compared with passcode, [1, 2, 3, 4]. Right: the block LED lights and the list prints. appendkey() changes state, so it says global state; without that, it would make a new local variable.</p><div class="code" data-in="sim" data-name="05_secret_presents.py"><div class="code-bar"><span><a href="05_secret_presents.py">05_secret_presents.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="05_secret_presents.py">
+# Guide 5 – the secret present list: four keys for a passcode, then the list (BOOTSEL or Ctrl+C to stop)
+# userentry collects keys until it holds four, then it&#x27;s compared with passcode.
+# Your keypad reads 4 3 2 1? Reverse passcode, or run 00_key_finder.py.
+# Wiring: block LED: GP6 (pin 9) -&gt; resistor -&gt; anode, cathode -&gt; GND (pin 8).
+#   Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+key1 = Pin(11, Pin.IN, Pin.PULL_DOWN)
+key2 = Pin(10, Pin.IN, Pin.PULL_DOWN)
+key3 = Pin(13, Pin.IN, Pin.PULL_DOWN)
+key4 = Pin(12, Pin.IN, Pin.PULL_DOWN)
+blockLED = Pin(6, Pin.OUT)
+
+presents = [&quot;Train set&quot;, &quot;Furby&quot;, &quot;Boomerang&quot;, &quot;YoYo&quot;]
+passcode = [1, 2, 3, 4]
+userentry = []
+state = 0
+key = 0
+
+def appendkey():
+    global state     # change the state outside this function, not a new local one
+    userentry.append(key)
+    print(&quot;*&quot;, end=&quot;&quot;)
+    state = 1
+
+def myprint(mytext):
+    print(mytext)
+    pause(500)
+
+try:
+    print(&quot;Welcome to the secret present list&quot;)
+    print(&quot;Enter the passcode to continue: &quot;, end=&quot;&quot;)
+
+    while len(userentry) &lt; 4:
+        pause(100)
+        if state == 0:
+            if key1.value() == 1:
+                key = 1
+                appendkey()
+            elif key2.value() == 1:
+                key = 2
+                appendkey()
+            elif key3.value() == 1:
+                key = 3
+                appendkey()
+            elif key4.value() == 1:
+                key = 4
+                appendkey()
+        elif state == 1 and key1.value() == key2.value() == key3.value() == key4.value() == 0:
+            state = 0
+
+    print()
+    if userentry == passcode:
+        blockLED.value(1)
+        myprint(&quot;ACCESS GRANTED&quot;)
+        myprint(&quot;Presents on the list:&quot;)
+        for i in presents:
+            myprint(&quot;- &quot; + i)
+        blockLED.value(0)
+    else:
+        myprint(&quot;INCORRECT PASSCODE&quot;)
+        myprint(&quot;ACCESS DENIED&quot;)
+        pause(1000)
+except KeyboardInterrupt:
+    blockLED.value(0)
+    print()
+    print(&quot;Stopped&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 05_secret_presents.py first</summary><pre># Guide 5 – the secret present list: four keys for a passcode, then the list (BOOTSEL or Ctrl+C to stop)
+# userentry collects keys until it holds four, then it&#x27;s compared with passcode.
+# Your keypad reads 4 3 2 1? Reverse passcode, or run 00_key_finder.py.
+# Wiring: block LED: GP6 (pin 9) -&gt; resistor -&gt; anode, cathode -&gt; GND (pin 8).
+#   Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+key1 = Pin(11, Pin.IN, Pin.PULL_DOWN)
+key2 = Pin(10, Pin.IN, Pin.PULL_DOWN)
+key3 = Pin(13, Pin.IN, Pin.PULL_DOWN)
+key4 = Pin(12, Pin.IN, Pin.PULL_DOWN)
+blockLED = Pin(6, Pin.OUT)
+
+presents = [&quot;Train set&quot;, &quot;Furby&quot;, &quot;Boomerang&quot;, &quot;YoYo&quot;]
+passcode = [1, 2, 3, 4]
+userentry = []
+state = 0
+key = 0
+
+def appendkey():
+    global state     # change the state outside this function, not a new local one
+    userentry.append(key)
+    print(&quot;*&quot;, end=&quot;&quot;)
+    state = 1
+
+def myprint(mytext):
+    print(mytext)
+    pause(500)
+
+try:
+    print(&quot;Welcome to the secret present list&quot;)
+    print(&quot;Enter the passcode to continue: &quot;, end=&quot;&quot;)
+
+    while len(userentry) &lt; 4:
+        pause(100)
+        if state == 0:
+            if key1.value() == 1:
+                key = 1
+                appendkey()
+            elif key2.value() == 1:
+                key = 2
+                appendkey()
+            elif key3.value() == 1:
+                key = 3
+                appendkey()
+            elif key4.value() == 1:
+                key = 4
+                appendkey()
+        elif state == 1 and key1.value() == key2.value() == key3.value() == key4.value() == 0:
+            state = 0
+
+    print()
+    if userentry == passcode:
+        blockLED.value(1)
+        myprint(&quot;ACCESS GRANTED&quot;)
+        myprint(&quot;Presents on the list:&quot;)
+        for i in presents:
+            myprint(&quot;- &quot; + i)
+        blockLED.value(0)
+    else:
+        myprint(&quot;INCORRECT PASSCODE&quot;)
+        myprint(&quot;ACCESS DENIED&quot;)
+        pause(1000)
+except KeyboardInterrupt:
+    blockLED.value(0)
+    print()
+    print(&quot;Stopped&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day11/05_secret_presents.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: keypad light show</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>1: candy cane, 2: twinkle, 3: rainbow, 4: off. Each animation draws one frame per loop, so the keys are read twenty times a second and a press changes the pattern straight away.</p><div class="code" data-in="sim" data-name="06_keypad_modes.py"><div class="code-bar"><span><a href="06_keypad_modes.py">06_keypad_modes.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="06_keypad_modes.py">
+# Extra – a remote for the strand: each key picks an animation (BOOTSEL or Ctrl+C to stop)
+# 1: candy cane, 2: twinkle, 3: rainbow, 4: off. The animations come from Day 10,
+# but now draw one frame at a time, so the keys are checked between every frame
+# and a press changes the pattern straight away. DEBUG prints every key change.
+# Wiring: strand stays from Day 10 (striped 5V -&gt; VBUS pin 40, DIN -&gt; GP2 pin 4, GND -&gt; pin 3).
+# Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+from neopixel import NeoPixel
+import random
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+KEYS = {1: Pin(11, Pin.IN, Pin.PULL_DOWN), 2: Pin(10, Pin.IN, Pin.PULL_DOWN),
+        3: Pin(13, Pin.IN, Pin.PULL_DOWN), 4: Pin(12, Pin.IN, Pin.PULL_DOWN)}
+
+strand = NeoPixel(Pin(2), LEDcount)
+
+DEBUG = True   # print every change on the key pins: is the keypad being seen at all?
+last_seen = None
+
+def debug_keys():
+    # Prints the four keys as 0 (up) or 1 (down) whenever any of them changes.
+    # A key you&#x27;re pressing that stays 0 isn&#x27;t reaching the Pico: push the header back in.
+    global last_seen
+    seen = tuple(KEYS[n].value() for n in (1, 2, 3, 4))
+    if DEBUG and seen != last_seen:
+        print(&quot;keys 1 2 3 4:&quot;, *seen)
+    last_seen = seen
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+def pressed():
+    # The number of the key that&#x27;s down, or 0 for none
+    debug_keys()
+    for number, pin in KEYS.items():
+        if pin.value() == 1:
+            return number
+    return 0
+
+def wheel(pos):
+    # 0-255 round the colour wheel: red -&gt; green -&gt; blue -&gt; red, at brightness 40
+    pos %= 256
+    if pos &lt; 85:
+        return (40 - pos * 40 // 85, pos * 40 // 85, 0)
+    if pos &lt; 170:
+        pos -= 85
+        return (0, 40 - pos * 40 // 85, pos * 40 // 85)
+    pos -= 170
+    return (pos * 40 // 85, 0, 40 - pos * 40 // 85)
+
+levels = [0] * LEDcount   # twinkle brightness per LED
+
+def candy_cane(frame):
+    for led in range(LEDcount):
+        strand[led] = (40, 0, 0) if (led + frame // 3) % 4 &lt; 2 else (20, 20, 20)
+
+def twinkle(frame):
+    for led in range(LEDcount):
+        levels[led] = max(levels[led] - 2, 0)
+    if random.randint(0, 3) == 0:
+        levels[random.randint(0, LEDcount - 1)] = 40
+    for led in range(LEDcount):
+        b = levels[led]
+        strand[led] = (b, b * 3 // 4, b // 3)   # warm white
+
+def rainbow(frame):
+    for led in range(LEDcount):
+        strand[led] = wheel(led * 256 // LEDcount + frame * 4)
+
+def off(frame):
+    strand.fill((0, 0, 0))
+
+modes = {1: candy_cane, 2: twinkle, 3: rainbow, 4: off}
+names = {1: &quot;candy cane&quot;, 2: &quot;twinkle&quot;, 3: &quot;rainbow&quot;, 4: &quot;off&quot;}
+mode = 4
+frame = 0
+
+print(&quot;1: candy cane, 2: twinkle, 3: rainbow, 4: off&quot;)
+try:
+    while True:
+        key = pressed()
+        if key and key != mode:
+            mode = key
+            print(&quot;Mode:&quot;, names[mode])
+        modes[mode](frame)
+        strand.write()
+        frame += 1
+        pause(50)   # 20 frames a second
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 06_keypad_modes.py first</summary><pre># Extra – a remote for the strand: each key picks an animation (BOOTSEL or Ctrl+C to stop)
+# 1: candy cane, 2: twinkle, 3: rainbow, 4: off. The animations come from Day 10,
+# but now draw one frame at a time, so the keys are checked between every frame
+# and a press changes the pattern straight away. DEBUG prints every key change.
+# Wiring: strand stays from Day 10 (striped 5V -&gt; VBUS pin 40, DIN -&gt; GP2 pin 4, GND -&gt; pin 3).
+# Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14), 3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+from neopixel import NeoPixel
+import random
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+KEYS = {1: Pin(11, Pin.IN, Pin.PULL_DOWN), 2: Pin(10, Pin.IN, Pin.PULL_DOWN),
+        3: Pin(13, Pin.IN, Pin.PULL_DOWN), 4: Pin(12, Pin.IN, Pin.PULL_DOWN)}
+
+strand = NeoPixel(Pin(2), LEDcount)
+
+DEBUG = True   # print every change on the key pins: is the keypad being seen at all?
+last_seen = None
+
+def debug_keys():
+    # Prints the four keys as 0 (up) or 1 (down) whenever any of them changes.
+    # A key you&#x27;re pressing that stays 0 isn&#x27;t reaching the Pico: push the header back in.
+    global last_seen
+    seen = tuple(KEYS[n].value() for n in (1, 2, 3, 4))
+    if DEBUG and seen != last_seen:
+        print(&quot;keys 1 2 3 4:&quot;, *seen)
+    last_seen = seen
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+def pressed():
+    # The number of the key that&#x27;s down, or 0 for none
+    debug_keys()
+    for number, pin in KEYS.items():
+        if pin.value() == 1:
+            return number
+    return 0
+
+def wheel(pos):
+    # 0-255 round the colour wheel: red -&gt; green -&gt; blue -&gt; red, at brightness 40
+    pos %= 256
+    if pos &lt; 85:
+        return (40 - pos * 40 // 85, pos * 40 // 85, 0)
+    if pos &lt; 170:
+        pos -= 85
+        return (0, 40 - pos * 40 // 85, pos * 40 // 85)
+    pos -= 170
+    return (pos * 40 // 85, 0, 40 - pos * 40 // 85)
+
+levels = [0] * LEDcount   # twinkle brightness per LED
+
+def candy_cane(frame):
+    for led in range(LEDcount):
+        strand[led] = (40, 0, 0) if (led + frame // 3) % 4 &lt; 2 else (20, 20, 20)
+
+def twinkle(frame):
+    for led in range(LEDcount):
+        levels[led] = max(levels[led] - 2, 0)
+    if random.randint(0, 3) == 0:
+        levels[random.randint(0, LEDcount - 1)] = 40
+    for led in range(LEDcount):
+        b = levels[led]
+        strand[led] = (b, b * 3 // 4, b // 3)   # warm white
+
+def rainbow(frame):
+    for led in range(LEDcount):
+        strand[led] = wheel(led * 256 // LEDcount + frame * 4)
+
+def off(frame):
+    strand.fill((0, 0, 0))
+
+modes = {1: candy_cane, 2: twinkle, 3: rainbow, 4: off}
+names = {1: &quot;candy cane&quot;, 2: &quot;twinkle&quot;, 3: &quot;rainbow&quot;, 4: &quot;off&quot;}
+mode = 4
+frame = 0
+
+print(&quot;1: candy cane, 2: twinkle, 3: rainbow, 4: off&quot;)
+try:
+    while True:
+        key = pressed()
+        if key and key != mode:
+            mode = key
+            print(&quot;Mode:&quot;, names[mode])
+        modes[mode](frame)
+        strand.write()
+        frame += 1
+        pause(50)   # 20 frames a second
+except KeyboardInterrupt:
+    strand.fill((0, 0, 0))
+    strand.write()
+    print(&quot;Stopped, strand off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day11/06_keypad_modes.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: the present vault</h2>
+<p class="hints"><span class="flash">Flashing lights</span><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>The passcode is 3, 1, 4, 1. Each press lights amber LEDs; right fills the strand green and lights the block LED; wrong flashes red. Three wrong and it locks for ten seconds. next_key() waits for a press and then a release, so one press is always one key.</p><div class="code" data-in="sim" data-name="07_present_vault.py"><div class="code-bar"><span><a href="07_present_vault.py">07_present_vault.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="07_present_vault.py">
+# Extra – the secret present list, with lights (FLASHING on a wrong code, BOOTSEL or Ctrl+C to stop)
+# Each key you press lights an amber LED on the strand. Right code: the strand fills
+# green, the block LED comes on and the list prints. Wrong: three red flashes and try
+# again. Three wrong codes and the vault locks for ten seconds.
+# DEBUG prints every key change; set it False once your keypad behaves, or it gives the code away.
+# Wiring: strand stays from Day 10. Block LED: GP6 (pin 9) -&gt; resistor -&gt; anode,
+#   cathode -&gt; GND (pin 8). Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14),
+#   3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+KEYS = {1: Pin(11, Pin.IN, Pin.PULL_DOWN), 2: Pin(10, Pin.IN, Pin.PULL_DOWN),
+        3: Pin(13, Pin.IN, Pin.PULL_DOWN), 4: Pin(12, Pin.IN, Pin.PULL_DOWN)}
+blockLED = Pin(6, Pin.OUT)
+strand = NeoPixel(Pin(2), LEDcount)
+
+DEBUG = True   # print every change on the key pins: is the keypad being seen at all?
+last_seen = None
+
+def debug_keys():
+    # Prints the four keys as 0 (up) or 1 (down) whenever any of them changes.
+    # A key you&#x27;re pressing that stays 0 isn&#x27;t reaching the Pico: push the header back in.
+    global last_seen
+    seen = tuple(KEYS[n].value() for n in (1, 2, 3, 4))
+    if DEBUG and seen != last_seen:
+        print(&quot;keys 1 2 3 4:&quot;, *seen)
+    last_seen = seen
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+PASSCODE = [3, 1, 4, 1]   # change me; keys can repeat
+PRESENTS = [&quot;Train set&quot;, &quot;Furby&quot;, &quot;Boomerang&quot;, &quot;YoYo&quot;]
+OFF = (0, 0, 0)
+
+def show(colour, count=LEDcount):
+    for led in range(LEDcount):
+        strand[led] = colour if led &lt; count else OFF
+    strand.write()
+
+def next_key():
+    # Wait for a key to go down, then for every key to come back up.
+    # Returns the key&#x27;s number: one press is one key, however long it&#x27;s held.
+    while True:
+        debug_keys()
+        for number, pin in KEYS.items():
+            if pin.value() == 1:
+                while any(p.value() == 1 for p in KEYS.values()):
+                    debug_keys()
+                    pause(20)
+                debug_keys()
+                return number
+        pause(20)
+
+try:
+    wrong = 0
+    while True:
+        show(OFF)
+        print(&quot;Enter the passcode: &quot;, end=&quot;&quot;)
+        entry = []
+        while len(entry) &lt; len(PASSCODE):
+            entry.append(next_key())
+            print(&quot;*&quot;, end=&quot;&quot;)
+            show((40, 20, 0), len(entry) * 3)   # 3 amber LEDs per key
+        print()
+
+        if entry == PASSCODE:
+            for led in range(LEDcount):          # fill green, one at a time
+                strand[led] = (0, 40, 0)
+                strand.write()
+                pause(40)
+            blockLED.value(1)
+            print(&quot;ACCESS GRANTED. Presents on the list:&quot;)
+            for present in PRESENTS:
+                print(&quot;-&quot;, present)
+                pause(500)
+            print(&quot;Press any key to lock the vault again&quot;)
+            next_key()
+            blockLED.value(0)
+            wrong = 0
+        else:
+            wrong += 1
+            print(&quot;ACCESS DENIED (%d of 3)&quot; % wrong)
+            for _ in range(3):
+                show((50, 0, 0))
+                pause(200)
+                show(OFF)
+                pause(200)
+            if wrong == 3:
+                print(&quot;Vault locked for 10 seconds&quot;)
+                show((10, 0, 0))
+                pause(10000)
+                wrong = 0
+except KeyboardInterrupt:
+    show(OFF)
+    blockLED.value(0)
+    print()
+    print(&quot;Stopped, lights off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 07_present_vault.py first</summary><pre># Extra – the secret present list, with lights (FLASHING on a wrong code, BOOTSEL or Ctrl+C to stop)
+# Each key you press lights an amber LED on the strand. Right code: the strand fills
+# green, the block LED comes on and the list prints. Wrong: three red flashes and try
+# again. Three wrong codes and the vault locks for ten seconds.
+# DEBUG prints every key change; set it False once your keypad behaves, or it gives the code away.
+# Wiring: strand stays from Day 10. Block LED: GP6 (pin 9) -&gt; resistor -&gt; anode,
+#   cathode -&gt; GND (pin 8). Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14),
+#   3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+from neopixel import NeoPixel
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+KEYS = {1: Pin(11, Pin.IN, Pin.PULL_DOWN), 2: Pin(10, Pin.IN, Pin.PULL_DOWN),
+        3: Pin(13, Pin.IN, Pin.PULL_DOWN), 4: Pin(12, Pin.IN, Pin.PULL_DOWN)}
+blockLED = Pin(6, Pin.OUT)
+strand = NeoPixel(Pin(2), LEDcount)
+
+DEBUG = True   # print every change on the key pins: is the keypad being seen at all?
+last_seen = None
+
+def debug_keys():
+    # Prints the four keys as 0 (up) or 1 (down) whenever any of them changes.
+    # A key you&#x27;re pressing that stays 0 isn&#x27;t reaching the Pico: push the header back in.
+    global last_seen
+    seen = tuple(KEYS[n].value() for n in (1, 2, 3, 4))
+    if DEBUG and seen != last_seen:
+        print(&quot;keys 1 2 3 4:&quot;, *seen)
+    last_seen = seen
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+PASSCODE = [3, 1, 4, 1]   # change me; keys can repeat
+PRESENTS = [&quot;Train set&quot;, &quot;Furby&quot;, &quot;Boomerang&quot;, &quot;YoYo&quot;]
+OFF = (0, 0, 0)
+
+def show(colour, count=LEDcount):
+    for led in range(LEDcount):
+        strand[led] = colour if led &lt; count else OFF
+    strand.write()
+
+def next_key():
+    # Wait for a key to go down, then for every key to come back up.
+    # Returns the key&#x27;s number: one press is one key, however long it&#x27;s held.
+    while True:
+        debug_keys()
+        for number, pin in KEYS.items():
+            if pin.value() == 1:
+                while any(p.value() == 1 for p in KEYS.values()):
+                    debug_keys()
+                    pause(20)
+                debug_keys()
+                return number
+        pause(20)
+
+try:
+    wrong = 0
+    while True:
+        show(OFF)
+        print(&quot;Enter the passcode: &quot;, end=&quot;&quot;)
+        entry = []
+        while len(entry) &lt; len(PASSCODE):
+            entry.append(next_key())
+            print(&quot;*&quot;, end=&quot;&quot;)
+            show((40, 20, 0), len(entry) * 3)   # 3 amber LEDs per key
+        print()
+
+        if entry == PASSCODE:
+            for led in range(LEDcount):          # fill green, one at a time
+                strand[led] = (0, 40, 0)
+                strand.write()
+                pause(40)
+            blockLED.value(1)
+            print(&quot;ACCESS GRANTED. Presents on the list:&quot;)
+            for present in PRESENTS:
+                print(&quot;-&quot;, present)
+                pause(500)
+            print(&quot;Press any key to lock the vault again&quot;)
+            next_key()
+            blockLED.value(0)
+            wrong = 0
+        else:
+            wrong += 1
+            print(&quot;ACCESS DENIED (%d of 3)&quot; % wrong)
+            for _ in range(3):
+                show((50, 0, 0))
+                pause(200)
+                show(OFF)
+                pause(200)
+            if wrong == 3:
+                print(&quot;Vault locked for 10 seconds&quot;)
+                show((10, 0, 0))
+                pause(10000)
+                wrong = 0
+except KeyboardInterrupt:
+    show(OFF)
+    blockLED.value(0)
+    print()
+    print(&quot;Stopped, lights off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day11/07_present_vault.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: whack-a-light</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop or BOOTSEL</span><span data-in="real">Runs until you press BOOTSEL or Ctrl+C</span></p>
+<p>After a random wait, one of four sections of the strand lights. Press its key as fast as you can. time.ticks_ms() and time.ticks_diff() time it. Five rounds, then your average.</p><div class="code" data-in="sim" data-name="08_reaction_game.py"><div class="code-bar"><span><a href="08_reaction_game.py">08_reaction_game.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="08_reaction_game.py">
+# Extra – whack-a-light: a section of the strand lights up, press its key as fast as you can
+# (BOOTSEL or Ctrl+C to stop). Five rounds, then your average time in milliseconds.
+# The strand is split into four sections of three LEDs, one per key, with a dark LED
+# between each. Press before the light, or the wrong key, and that round doesn&#x27;t count.
+# DEBUG prints every key change; printing takes a moment, so set it False for your best time.
+# Wiring: strand stays from Day 10. Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14),
+#   3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+from neopixel import NeoPixel
+import random
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+ROUNDS = 5
+KEYS = {1: Pin(11, Pin.IN, Pin.PULL_DOWN), 2: Pin(10, Pin.IN, Pin.PULL_DOWN),
+        3: Pin(13, Pin.IN, Pin.PULL_DOWN), 4: Pin(12, Pin.IN, Pin.PULL_DOWN)}
+SECTIONS = {1: (0, 1, 2), 2: (4, 5, 6), 3: (8, 9, 10), 4: (12, 13, 14)}
+COLOURS = {1: (40, 0, 0), 2: (0, 40, 0), 3: (0, 0, 40), 4: (40, 30, 0)}
+strand = NeoPixel(Pin(2), LEDcount)
+
+DEBUG = True   # print every change on the key pins: is the keypad being seen at all?
+last_seen = None
+
+def debug_keys():
+    # Prints the four keys as 0 (up) or 1 (down) whenever any of them changes.
+    # A key you&#x27;re pressing that stays 0 isn&#x27;t reaching the Pico: push the header back in.
+    global last_seen
+    seen = tuple(KEYS[n].value() for n in (1, 2, 3, 4))
+    if DEBUG and seen != last_seen:
+        print(&quot;keys 1 2 3 4:&quot;, *seen)
+    last_seen = seen
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+def pressed():
+    debug_keys()
+    for number, pin in KEYS.items():
+        if pin.value() == 1:
+            return number
+    return 0
+
+def light(section):
+    strand.fill((0, 0, 0))
+    if section:
+        for led in SECTIONS[section]:
+            strand[led] = COLOURS[section]
+    strand.write()
+
+def wait_all_up():
+    while pressed():
+        pause(10)
+
+try:
+    times = []
+    print(&quot;Get ready...&quot;)
+    for rnd in range(1, ROUNDS + 1):
+        light(0)
+        wait_all_up()
+        # A random wait, watching for anyone jumping the gun
+        deadline = time.ticks_add(time.ticks_ms(), random.randint(1000, 3000))
+        early = False
+        while time.ticks_diff(deadline, time.ticks_ms()) &gt; 0:
+            if pressed():
+                early = True
+                break
+            pause(10)
+        if early:
+            print(&quot;Round %d: too soon!&quot; % rnd)
+            continue
+
+        target = random.randint(1, 4)
+        light(target)
+        start = time.ticks_ms()
+        key = 0
+        while not key:
+            key = pressed()
+            pause(1)
+        took = time.ticks_diff(time.ticks_ms(), start)
+        if key == target:
+            times.append(took)
+            print(&quot;Round %d: %d ms&quot; % (rnd, took))
+        else:
+            print(&quot;Round %d: wrong key (%d, not %d)&quot; % (rnd, key, target))
+    light(0)
+    if times:
+        print(&quot;Average: %d ms over %d rounds&quot; % (sum(times) // len(times), len(times)))
+    else:
+        print(&quot;No hits. The elves are unimpressed.&quot;)
+except KeyboardInterrupt:
+    light(0)
+    print(&quot;Stopped, strand off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 08_reaction_game.py first</summary><pre># Extra – whack-a-light: a section of the strand lights up, press its key as fast as you can
+# (BOOTSEL or Ctrl+C to stop). Five rounds, then your average time in milliseconds.
+# The strand is split into four sections of three LEDs, one per key, with a dark LED
+# between each. Press before the light, or the wrong key, and that round doesn&#x27;t count.
+# DEBUG prints every key change; printing takes a moment, so set it False for your best time.
+# Wiring: strand stays from Day 10. Keypad: 1 -&gt; 3V3 (pin 36), 2 -&gt; GP10 (pin 14),
+#   3 -&gt; GP11 (pin 15), 4 -&gt; GP12 (pin 16), 5 -&gt; GP13 (pin 17).
+from machine import Pin
+from neopixel import NeoPixel
+import random
+import rp2
+import time
+
+def pause(ms):
+    # Wait ms milliseconds, checking the Pico&#x27;s BOOTSEL button every 10 ms.
+    # Pressing it stops the script just like Ctrl+C: the except below tidies up.
+    for _ in range(max(ms // 10, 1)):
+        if rp2.bootsel_button():
+            raise KeyboardInterrupt
+        time.sleep_ms(min(ms, 10))
+
+LEDcount = 15
+ROUNDS = 5
+KEYS = {1: Pin(11, Pin.IN, Pin.PULL_DOWN), 2: Pin(10, Pin.IN, Pin.PULL_DOWN),
+        3: Pin(13, Pin.IN, Pin.PULL_DOWN), 4: Pin(12, Pin.IN, Pin.PULL_DOWN)}
+SECTIONS = {1: (0, 1, 2), 2: (4, 5, 6), 3: (8, 9, 10), 4: (12, 13, 14)}
+COLOURS = {1: (40, 0, 0), 2: (0, 40, 0), 3: (0, 0, 40), 4: (40, 30, 0)}
+strand = NeoPixel(Pin(2), LEDcount)
+
+DEBUG = True   # print every change on the key pins: is the keypad being seen at all?
+last_seen = None
+
+def debug_keys():
+    # Prints the four keys as 0 (up) or 1 (down) whenever any of them changes.
+    # A key you&#x27;re pressing that stays 0 isn&#x27;t reaching the Pico: push the header back in.
+    global last_seen
+    seen = tuple(KEYS[n].value() for n in (1, 2, 3, 4))
+    if DEBUG and seen != last_seen:
+        print(&quot;keys 1 2 3 4:&quot;, *seen)
+    last_seen = seen
+strand.ORDER = (2, 1, 0, 3)  # my strand is BGR; delete this line if yours shows red without it
+
+def pressed():
+    debug_keys()
+    for number, pin in KEYS.items():
+        if pin.value() == 1:
+            return number
+    return 0
+
+def light(section):
+    strand.fill((0, 0, 0))
+    if section:
+        for led in SECTIONS[section]:
+            strand[led] = COLOURS[section]
+    strand.write()
+
+def wait_all_up():
+    while pressed():
+        pause(10)
+
+try:
+    times = []
+    print(&quot;Get ready...&quot;)
+    for rnd in range(1, ROUNDS + 1):
+        light(0)
+        wait_all_up()
+        # A random wait, watching for anyone jumping the gun
+        deadline = time.ticks_add(time.ticks_ms(), random.randint(1000, 3000))
+        early = False
+        while time.ticks_diff(deadline, time.ticks_ms()) &gt; 0:
+            if pressed():
+                early = True
+                break
+            pause(10)
+        if early:
+            print(&quot;Round %d: too soon!&quot; % rnd)
+            continue
+
+        target = random.randint(1, 4)
+        light(target)
+        start = time.ticks_ms()
+        key = 0
+        while not key:
+            key = pressed()
+            pause(1)
+        took = time.ticks_diff(time.ticks_ms(), start)
+        if key == target:
+            times.append(took)
+            print(&quot;Round %d: %d ms&quot; % (rnd, took))
+        else:
+            print(&quot;Round %d: wrong key (%d, not %d)&quot; % (rnd, key, target))
+    light(0)
+    if times:
+        print(&quot;Average: %d ms over %d rounds&quot; % (sum(times) // len(times), len(times)))
+    else:
+        print(&quot;No hits. The elves are unimpressed.&quot;)
+except KeyboardInterrupt:
+    light(0)
+    print(&quot;Stopped, strand off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day11/08_reaction_game.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Turn everything off</h2>
+
+<p>Addressable LEDs keep their last colour. This turns off the strand and the block LED.</p><div class="code" data-in="sim" data-name="a few lines of Python"><div class="code-bar"><span>a few lines of Python</span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="a few lines of Python">
+from machine import Pin
+from neopixel import NeoPixel
+s=NeoPixel(Pin(2), 15)
+s.fill((0, 0, 0))
+s.write()
+Pin(6, Pin.OUT).value(0)
+print(&#x27;All off&#x27;)</textarea></div><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote exec &quot;from machine import Pin; from neopixel import NeoPixel; s=NeoPixel(Pin(2), 15); s.fill((0, 0, 0)); s.write(); Pin(6, Pin.OUT).value(0); print(&#x27;All off&#x27;)&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>If a key does nothing</h2>
+
+<p>1) A key worked, then stopped: push the header back into the keypad socket; it works loose as you press keys. Check it first, every time.  2) No key works: keypad pin 1 must be on 3V3 OUT (pin 36), and the header pushed firmly into the keypad.  3) One key doesn't work: check its jumper; keypad pins 2 to 5 go to physical pins 14 to 17.  4) Wrong number: run 00_key_finder.py.  5) Keys fire on their own: each key pin needs Pin.PULL_DOWN.  6) Block LED dark: check each leg is in the same lane as its wire; the legs are close together and a jumper one hole out misses. Then turn it round, and check the resistor is on GP6 (pin 9).</p>
+</section>
+<section class="step" data-in="both">
+<h2>Day 11 recap</h2>
+
+<p>A keypad is four buttons with a shared wire. PULL_DOWN holds the pins at 0, a press reads 1, and a state variable turns 'held' into 'pressed once'. Function arguments, nested while loops, lists and global. LEAVE EVERYTHING WHERE IT IS: tomorrow is the last box.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Pico"><div id="pico"></div></aside>
+</div>
+<p class="credit"><a href="https://github.com/abuxton/pihut-advent/tree/main/let-it-glow/day11">This day's scripts, notes and terminal lesson</a> are on GitHub.</p>
+<p class="credit">The Pico on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running MicroPython 1.20. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/pihut-advent/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+<nav class="course"><a href="../day10/">Day 10: ULTRA Blinky</a><a href="../../">All days</a><a href="../day12/">Day 12: Dazzling Displays</a></nav>
+</main>
+<script type="application/json" id="circuit">{"parts": [{"type": "strand", "id": "strand", "x": 20, "y": -130, "gpio": 2}, {"type": "led", "id": "led", "x": 90, "y": 120, "gpio": 6}, {"type": "keypad", "id": "keypad", "x": 10, "y": 335, "gpios": [11, 10, 13, 12]}], "wires": [[8, "led.C"], [9, "led.A"], [17, "keypad.P5"], [16, "keypad.P4"], [15, "keypad.P3"], [14, "keypad.P2"], [3, "strand.GND"], [4, "strand.DIN"], [40, "strand.V"], [36, "keypad.P1"]]}</script>
+<script type="module" src="../../web/lesson.js"></script>
+</body>
+</html>

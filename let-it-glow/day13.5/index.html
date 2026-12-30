@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 13.5 · The Flipper as a Keyboard (bonus)</title>
+<meta name="description" content="Build a message on the Flipper, as on Day 13, but plug it into your computer instead of the Pico. It pretends to be a USB keyboard and types Day 12.5&#x27;s say.sh command into your terminal.">
+<link rel="stylesheet" href="../../web/style.css">
+<link rel="stylesheet" href="../../web/lesson.css">
+</head>
+<!-- Built by web/build.py. Do not edit by hand. -->
+<body class="lesson reading" data-mode="real">
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../">Let it Glow</a> · Day 13.5</div>
+  <h1>The Flipper as a Keyboard (bonus)</h1>
+  <p class="lede">Build a message on the Flipper, as on <a href="../day13/">Day 13</a>, but plug it into your computer instead of the Pico. It pretends to be a USB keyboard and types <a href="../day12.5/">Day 12.5</a>'s <code>say.sh</code> command into your terminal.</p>
+  <p class="facts"><strong>Box:</strong> none, it's a bonus. The <a href="../day12/">Day 12</a> circuit on your computer's USB, plus a <a href="https://flipper.net">Flipper Zero</a> and its USB cable. No wires between them: if you've done Day 13, take its jumpers out and put them back in the <a href="../day11/">Day 11</a> box.<br></p>
+</header>
+
+<div class="note">This one needs a real Flipper Zero and a computer, so there is nothing to simulate. Read it here, then do it on your desk.</div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/pihut-advent">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./let-it-glow/day13.5/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Pico.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" data-in="both">
+<h2>What this is</h2>
+
+<p>Day 13's menu, but the message takes a different road. The Flipper tells your computer it's a USB keyboard, types the say.sh command from Day 12.5 and presses Enter. say.sh then does what it always does.</p>
+</section>
+<section class="step" data-in="both">
+<h2>A keyboard sends keys, not letters</h2>
+
+<p>It says 'the key next to L, with shift', and the computer looks up what that means on the keyboard it thinks you have. So the Flipper has to guess the same keyboard. If symbols come out wrong, change layout near the top of type.js.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Why the quotes</h2>
+
+<p>To a shell, &amp; and | are instructions. type.js puts your message in single quotes so the shell passes it on untouched. The one thing single quotes can't hold is a single quote, so Don't becomes 'Don'\''t': close the quotes, add an escaped one, open them again.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Put the app on the Flipper</h2>
+
+<p>In qFlipper's File manager, drag let-it-glow/day13.5/type.js into SD Card/apps/Scripts/. Then close qFlipper: the Flipper can't be a keyboard while it's connected.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Plug both in</h2>
+
+<p>The Pico, with the Day 12 circuit, and the Flipper, each on its own USB cable to the computer. Take off any Day 13 wires between them first, and put them back in the Day 11 box. If 5V on GPIO is still on from Day 13, turn it off: GPIO &gt; 5V on GPIO &gt; OFF.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Does say.sh work without the Flipper?</h2>
+
+<p>Get this right first, then add the Flipper. BOOTSEL or Ctrl+C stops the scroll.</p><div data-in="real"><div class="shell"><pre>./let-it-glow/day12.5/say.sh &#x27;Hello /smile&#x27;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Open a second terminal</h2>
+
+<p>In the repo folder, at an empty prompt. Not this one: the Flipper presses Ctrl+C first, which would stop this lesson.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Type something from the Flipper</h2>
+
+<p>On the Flipper: Apps &gt; Scripts &gt; type. If your computer asks, allow the accessory, and close the Keyboard Setup Assistant if a Mac opens it. Build a message, click on the second terminal, then choose Type it. It types into whatever window is in front, so check first.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Recap</h2>
+
+<p>USB devices say what they are, and the computer believes them. That's handy here, and it's also why you shouldn't plug in a USB stick you found in a car park.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+
+</div>
+<p class="credit"><a href="https://github.com/abuxton/pihut-advent/tree/main/let-it-glow/day13.5">This day's scripts, notes and terminal lesson</a> are on GitHub.</p>
+
+<nav class="course"><a href="../day13/">Day 13: Say It from a Flipper Zero (bonus)</a><a href="../../">All days</a><span></span></nav>
+</main>
+<script type="module" src="../../web/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 4 · Brilliant Bar Graphs</title>
+<meta name="description" content="Five LEDs in one package, and the list that drives them.">
+<link rel="stylesheet" href="../../web/style.css">
+<link rel="stylesheet" href="../../web/lesson.css">
+<link rel="stylesheet" href="../../web/player/built/player.css">
+</head>
+<!-- Built by web/build.py. Do not edit by hand. -->
+<body class="lesson" data-mode="sim">
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../">Let it Glow</a> · Day 4</div>
+  <h1>Brilliant Bar Graphs</h1>
+  <p class="lede">Five LEDs in one package, and the list that drives them.</p>
+  <p class="facts"><strong>Box:</strong> 5-segment bar graph display, network resistor, 6× male-to-male jumper wires<br><strong>Guide:</strong> <a href="https://thepihut.com/blogs/raspberry-pi-tutorials/let-it-glow-maker-advent-calendar-day-4-brilliant-bar-graphs">The Pi Hut – Day 4</a></p>
+</header>
+
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Pico</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/pihut-advent">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./let-it-glow/day04/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Pico.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" data-in="both">
+<h2>What's in box #4</h2>
+
+<p>A 5-segment bar graph display, a network resistor and six male-to-male jumper wires. Today the Day 2 LED and its resistor come out. The Day 3 buttons stay.</p>
+</section>
+<section class="step" data-in="both">
+<h2>A bar graph is five LEDs in a box</h2>
+
+<p>Each segment is its own LED, with its own anode (+) and cathode (-) leg: ten legs for five LEDs. One corner of the display has a flat edge. That marks the cathode (-) side. The anodes are on the opposite side. Like the Day 2 LED, wired backwards it simply won't light.</p>
+</section>
+<section class="step" data-in="both">
+<h2>A network resistor is five resistors in a row</h2>
+
+<p>Each LED needs its own current-limiting resistor, just like Day 2. Five separate resistors means a lot of fiddly legs, so a network resistor packs five into one strip. One end of every resistor is joined to a single COMMON pin, marked with a dot next to the letter A. That pin goes to GND, and each of the other pins goes to one segment's cathode. The value is printed on the body: a code like 331 means 33 followed by 1 zero, so 330 ohm. Have a look at yours.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Why one resistor per LED, not one for all?</h2>
+
+<p>You might think one resistor on the shared GND wire would do. But then all the lit segments share its current, so each one gets dimmer as more light up. With a resistor for each LED, every segment gets the same current however many are on.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Pins for today</h2>
+
+<p>Segments 1 to 5: GP13 (pin 17), GP12 (pin 16), GP11 (pin 15), GP10 (pin 14) and GP9 (pin 12). Note the jump: pin 13, between GP10 and GP9, is a GND pin, so skip it. The network resistor's dot pin goes to GND at pin 18. The buttons stay on GP2 (pin 4) and GP3 (pin 5), with 3V3 OUT (pin 36) on the rail. Check them all on <a href="https://pico.pinout.xyz">https://pico.pinout.xyz</a>.</p>
+</section>
+<section class="step" data-in="sim">
+<h2>The circuit is ready</h2>
+
+<p>The Pico on this page is already wired up, on the same pins as the real thing. Trace each wire from its pin to its part before you go on.</p><details><summary>How to build it on a real breadboard</summary><ol class="steps"><li><strong>Unplug the Pico</strong><p>Disconnect USB. More wires today means more chances to get one wrong.</p></li><li><strong>Remove the Day 2 LED</strong><p>Take out the red LED, its 100 ohm resistor and their two jumpers, and put them back in box #2. Leave both buttons and their wires exactly where they are.</p></li><li><strong>Place the bar graph</strong><p>Push the bar graph in so it straddles the centre gap, with the flat corner (the cathode side) on the LOWER side of the breadboard. Press evenly: ten legs need to line up.</p></li><li><strong>Place the network resistor</strong><p>Put the network resistor in the lower half, so that each of its pins except the dot pin shares a lane with one of the bar graph's lower (cathode) legs. The dot pin hangs off the end, in a lane of its own, NOT connected to the bar graph.</p></li><li><strong>Wire it to the Pico</strong><p>GND: from the resistor's dot-pin lane to GND (physical pin 18).<br>
+Segments: from each upper (anode) leg's lane to the Pico, in order: GP13 (pin 17), GP12 (pin 16), GP11 (pin 15), GP10 (pin 14), and skip pin 13 (GND) for GP9 (pin 12).<br>
+That's six jumpers: the ones in the box.</p></li><li><strong>Check before you power up</strong><p>Trace each segment: GP pin -&gt; anode leg -&gt; LED -&gt; cathode leg -&gt; network resistor pin -&gt; dot pin -&gt; GND. Is the flat corner at the bottom? Is the dot pin on its own lane? Are the buttons still on GP2 and GP3? Happy? Plug the USB cable back in.</p></li></ol></details>
+</section>
+<section class="step" data-in="real">
+<h2>Unplug the Pico</h2>
+
+<p>Disconnect USB. More wires today means more chances to get one wrong.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Remove the Day 2 LED</h2>
+
+<p>Take out the red LED, its 100 ohm resistor and their two jumpers, and put them back in box #2. Leave both buttons and their wires exactly where they are.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Place the bar graph</h2>
+
+<p>Push the bar graph in so it straddles the centre gap, with the flat corner (the cathode side) on the LOWER side of the breadboard. Press evenly: ten legs need to line up.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Place the network resistor</h2>
+
+<p>Put the network resistor in the lower half, so that each of its pins except the dot pin shares a lane with one of the bar graph's lower (cathode) legs. The dot pin hangs off the end, in a lane of its own, NOT connected to the bar graph.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Wire it to the Pico</h2>
+
+<p>GND: from the resistor's dot-pin lane to GND (physical pin 18).<br>
+Segments: from each upper (anode) leg's lane to the Pico, in order: GP13 (pin 17), GP12 (pin 16), GP11 (pin 15), GP10 (pin 14), and skip pin 13 (GND) for GP9 (pin 12).<br>
+That's six jumpers: the ones in the box.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Check before you power up</h2>
+
+<p>Trace each segment: GP pin -&gt; anode leg -&gt; LED -&gt; cathode leg -&gt; network resistor pin -&gt; dot pin -&gt; GND. Is the flat corner at the bottom? Is the dot pin on its own lane? Are the buttons still on GP2 and GP3? Happy? Plug the USB cable back in.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Is the Pico there?</h2>
+
+<p>mpremote lists the USB serial devices it can see.</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote connect list</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Wiggle test: all five on</h2>
+
+<p>Lights every segment for 5 seconds, then turns them off. While they're lit, gently wiggle each jumper. A segment that flickers or stays dark has a loose leg or a wire in the wrong lane.</p><div class="code" data-in="sim" data-name="a few lines of Python"><div class="code-bar"><span>a few lines of Python</span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="a few lines of Python">
+from machine import Pin
+import time
+s=[Pin(p, Pin.OUT) for p in (13, 12, 11, 10, 9)]
+[x.value(1) for x in s]
+time.sleep(5)
+[x.value(0) for x in s]
+print(&#x27;Wiggle test done&#x27;)</textarea></div><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote exec &quot;from machine import Pin; import time; s=[Pin(p, Pin.OUT) for p in (13, 12, 11, 10, 9)]; [x.value(1) for x in s]; time.sleep(5); [x.value(0) for x in s]; print(&#x27;Wiggle test done&#x27;)&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 1: test each segment</h2>
+
+<p>Five Pin objects, lit one per second, then all off. It works, but look how repetitive it is: five near-identical lines, twice. Activity 2 fixes that.</p><div class="code" data-in="sim" data-name="01_segment_test.py"><div class="code-bar"><span><a href="01_segment_test.py">01_segment_test.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="01_segment_test.py">
+# Activity 1 – test each bar graph segment, one at a time
+# Wiring: GP13 (pin 17), GP12 (pin 16), GP11 (pin 15), GP10 (pin 14), GP9 (pin 12)
+#         -&gt; bar graph anodes. Cathodes (flat-corner side) -&gt; network resistor
+#         -&gt; its dot pin -&gt; GND (pin 18)
+from machine import Pin
+import time
+
+seg1 = Pin(13, Pin.OUT)
+seg2 = Pin(12, Pin.OUT)
+seg3 = Pin(11, Pin.OUT)
+seg4 = Pin(10, Pin.OUT)
+seg5 = Pin(9, Pin.OUT)
+
+seg1.value(1); time.sleep(1)   # a ; lets you put two statements on one line
+seg2.value(1); time.sleep(1)
+seg3.value(1); time.sleep(1)
+seg4.value(1); time.sleep(1)
+seg5.value(1); time.sleep(1)
+
+seg1.value(0)
+seg2.value(0)
+seg3.value(0)
+seg4.value(0)
+seg5.value(0)
+print(&quot;All five segments tested&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 01_segment_test.py first</summary><pre># Activity 1 – test each bar graph segment, one at a time
+# Wiring: GP13 (pin 17), GP12 (pin 16), GP11 (pin 15), GP10 (pin 14), GP9 (pin 12)
+#         -&gt; bar graph anodes. Cathodes (flat-corner side) -&gt; network resistor
+#         -&gt; its dot pin -&gt; GND (pin 18)
+from machine import Pin
+import time
+
+seg1 = Pin(13, Pin.OUT)
+seg2 = Pin(12, Pin.OUT)
+seg3 = Pin(11, Pin.OUT)
+seg4 = Pin(10, Pin.OUT)
+seg5 = Pin(9, Pin.OUT)
+
+seg1.value(1); time.sleep(1)   # a ; lets you put two statements on one line
+seg2.value(1); time.sleep(1)
+seg3.value(1); time.sleep(1)
+seg4.value(1); time.sleep(1)
+seg5.value(1); time.sleep(1)
+
+seg1.value(0)
+seg2.value(0)
+seg3.value(0)
+seg4.value(0)
+seg5.value(0)
+print(&quot;All five segments tested&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day04/01_segment_test.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 2: lists</h2>
+
+<p>A list keeps several things in order inside square brackets. 'for led in segments:' runs the loop once for each item, with led standing for that item. The name led is your choice: just use the same name inside the loop.</p><div class="code" data-in="sim" data-name="02_lists.py"><div class="code-bar"><span><a href="02_lists.py">02_lists.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="17" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="02_lists.py">
+# Activity 2 – the same test, with a list and a for loop
+from machine import Pin
+import time
+
+# A list holds several things in order, inside square brackets
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+
+for led in segments:          # led is each item of the list in turn
+    led.value(1)
+    time.sleep(1)
+
+for led in segments:
+    led.value(0)
+
+print(&quot;Done: five pins, two short loops&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 02_lists.py first</summary><pre># Activity 2 – the same test, with a list and a for loop
+from machine import Pin
+import time
+
+# A list holds several things in order, inside square brackets
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+
+for led in segments:          # led is each item of the list in turn
+    led.value(1)
+    time.sleep(1)
+
+for led in segments:
+    led.value(0)
+
+print(&quot;Done: five pins, two short loops&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day04/02_lists.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 3: scanner</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>reversed(segments) walks the same list backwards, so the light sweeps left, then right. Change DELAY to speed it up or slow it down.</p><div class="code" data-in="sim" data-name="03_scanner.py"><div class="code-bar"><span><a href="03_scanner.py">03_scanner.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="23" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="03_scanner.py">
+# Activity 3 – scanner: a light sweeps left and right (Ctrl+C to stop)
+from machine import Pin
+import time
+
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+DELAY = 0.08
+
+try:
+    while True:
+        for led in segments:              # left to right
+            led.value(1)
+            time.sleep(DELAY)
+            led.value(0)
+        for led in reversed(segments):    # right to left
+            led.value(1)
+            time.sleep(DELAY)
+            led.value(0)
+except KeyboardInterrupt:
+    for led in segments:
+        led.value(0)
+    print(&quot;Stopped, all off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 03_scanner.py first</summary><pre># Activity 3 – scanner: a light sweeps left and right (Ctrl+C to stop)
+from machine import Pin
+import time
+
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+DELAY = 0.08
+
+try:
+    while True:
+        for led in segments:              # left to right
+            led.value(1)
+            time.sleep(DELAY)
+            led.value(0)
+        for led in reversed(segments):    # right to left
+            led.value(1)
+            time.sleep(DELAY)
+            led.value(0)
+except KeyboardInterrupt:
+    for led in segments:
+        led.value(0)
+    print(&quot;Stopped, all off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day04/03_scanner.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 4: random twinkle</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>segments[r] picks one item by its position, called its index. Indexes start at 0, so five items are segments[0] to segments[4]. That's why it's random.randint(0, 4) and not (1, 5): asking for segments[5] gives an IndexError.</p><div class="code" data-in="sim" data-name="04_random.py"><div class="code-bar"><span><a href="04_random.py">04_random.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="19" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="04_random.py">
+# Activity 4 – random twinkle (Ctrl+C to stop)
+from machine import Pin
+import time
+import random
+
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+
+try:
+    while True:
+        r = random.randint(0, 4)  # 0 to 4 INCLUDING 4: list indexes start at 0
+        segments[r].value(1)      # segments[0] is the first item, segments[4] the fifth
+        time.sleep(0.1)
+        segments[r].value(0)
+except KeyboardInterrupt:
+    for led in segments:
+        led.value(0)
+    print(&quot;Stopped, all off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 04_random.py first</summary><pre># Activity 4 – random twinkle (Ctrl+C to stop)
+from machine import Pin
+import time
+import random
+
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+
+try:
+    while True:
+        r = random.randint(0, 4)  # 0 to 4 INCLUDING 4: list indexes start at 0
+        segments[r].value(1)      # segments[0] is the first item, segments[4] the fifth
+        time.sleep(0.1)
+        segments[r].value(0)
+except KeyboardInterrupt:
+    for led in segments:
+        led.value(0)
+    print(&quot;Stopped, all off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day04/04_random.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Activity 5: buttons fill and empty the bar</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Red lights the next segment, green turns the last one off. count holds the index of the last lit segment, starting at -1 (none lit). The if inside an if (a nested if) stops count going past 4 or below -1. pass means 'do nothing', because Python needs at least one line in every block.</p><div class="code" data-in="sim" data-name="05_button_bar.py"><div class="code-bar"><span><a href="05_button_bar.py">05_button_bar.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="05_button_bar.py">
+# Activity 5 – buttons fill and empty the bar (Ctrl+C to stop)
+# Red (GP2) lights the next segment, green (GP3) turns the last one off.
+# The Day 3 buttons are still wired: 3V3 rail -&gt; button -&gt; GP2 / GP3.
+from machine import Pin
+import time
+
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+greenbutton = Pin(3, Pin.IN, Pin.PULL_DOWN)
+
+count = -1                    # index of the last lit segment; -1 means none lit
+
+while True:
+    if redbutton.value() == 1:
+        if count == 4:        # already full
+            pass              # pass means &quot;do nothing&quot;: Python needs something here
+        else:
+            count = count + 1
+            segments[count].value(1)
+            print(&quot;Lit&quot;, count + 1)
+        time.sleep(0.2)
+    if greenbutton.value() == 1:
+        if count == -1:       # already empty
+            pass
+        else:
+            segments[count].value(0)
+            count = count - 1
+            print(&quot;Lit&quot;, count + 1)
+        time.sleep(0.2)
+    time.sleep(0.01)
+</textarea></div><div data-in="real"><details><summary>Read 05_button_bar.py first</summary><pre># Activity 5 – buttons fill and empty the bar (Ctrl+C to stop)
+# Red (GP2) lights the next segment, green (GP3) turns the last one off.
+# The Day 3 buttons are still wired: 3V3 rail -&gt; button -&gt; GP2 / GP3.
+from machine import Pin
+import time
+
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+redbutton = Pin(2, Pin.IN, Pin.PULL_DOWN)
+greenbutton = Pin(3, Pin.IN, Pin.PULL_DOWN)
+
+count = -1                    # index of the last lit segment; -1 means none lit
+
+while True:
+    if redbutton.value() == 1:
+        if count == 4:        # already full
+            pass              # pass means &quot;do nothing&quot;: Python needs something here
+        else:
+            count = count + 1
+            segments[count].value(1)
+            print(&quot;Lit&quot;, count + 1)
+        time.sleep(0.2)
+    if greenbutton.value() == 1:
+        if count == -1:       # already empty
+            pass
+        else:
+            segments[count].value(0)
+            count = count - 1
+            print(&quot;Lit&quot;, count + 1)
+        time.sleep(0.2)
+    time.sleep(0.01)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day04/05_button_bar.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: count in binary</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Five LEDs, on or off, are five bits: enough for 0 to 31. GP9 is worth 1, GP10 2, GP11 4, GP12 8, and GP13 16. Add up the lit segments to get the number. The terminal prints each number in binary too, so you can check.</p><div class="code" data-in="sim" data-name="06_binary_counter.py"><div class="code-bar"><span><a href="06_binary_counter.py">06_binary_counter.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="25" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="06_binary_counter.py">
+# Extra – count 0 to 31 in binary on five LEDs (Ctrl+C to stop)
+# Each segment is one bit: GP9 (segment 5) is worth 1, then GP10 = 2, GP11 = 4,
+# GP12 = 8 and GP13 (segment 1) = 16.
+from machine import Pin
+import time
+
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+
+def show(number):
+    # Light the segments that spell number in binary
+    for i in range(5):
+        bit = (number &gt;&gt; (4 - i)) &amp; 1   # &gt;&gt; shifts the bits right; &amp; 1 keeps the last one
+        segments[i].value(bit)
+
+try:
+    while True:
+        for n in range(32):             # five bits count 0 to 31
+            show(n)
+            print(&quot;{:2d} = {:05b}&quot;.format(n, n))   # e.g. 13 = 01101
+            time.sleep(0.5)
+except KeyboardInterrupt:
+    show(0)
+    print(&quot;Stopped, all off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 06_binary_counter.py first</summary><pre># Extra – count 0 to 31 in binary on five LEDs (Ctrl+C to stop)
+# Each segment is one bit: GP9 (segment 5) is worth 1, then GP10 = 2, GP11 = 4,
+# GP12 = 8 and GP13 (segment 1) = 16.
+from machine import Pin
+import time
+
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+
+def show(number):
+    # Light the segments that spell number in binary
+    for i in range(5):
+        bit = (number &gt;&gt; (4 - i)) &amp; 1   # &gt;&gt; shifts the bits right; &amp; 1 keeps the last one
+        segments[i].value(bit)
+
+try:
+    while True:
+        for n in range(32):             # five bits count 0 to 31
+            show(n)
+            print(&quot;{:2d} = {:05b}&quot;.format(n, n))   # e.g. 13 = 01101
+            time.sleep(0.5)
+except KeyboardInterrupt:
+    show(0)
+    print(&quot;Stopped, all off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day04/06_binary_counter.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Extra: a debounced level meter</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Activity 5 again, tidied up with Day 3's edge detection: one press, one step, however long you hold it. A function, show_level(), can draw any level from 0 to 5, and min() and max() keep it in range, so there's no need for pass. Press both buttons at once to clear it.</p><div class="code" data-in="sim" data-name="07_level_meter.py"><div class="code-bar"><span><a href="07_level_meter.py">07_level_meter.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="26" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="07_level_meter.py">
+# Extra – a tidier bar: one press, one step, and a function that draws any level
+# Red adds a segment, green takes one away, both together clear it (Ctrl+C to stop)
+from machine import Pin
+import time
+
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+red = Pin(2, Pin.IN, Pin.PULL_DOWN)
+green = Pin(3, Pin.IN, Pin.PULL_DOWN)
+
+def show_level(level):
+    # Light the first `level` segments and turn the rest off
+    for i, led in enumerate(segments):   # enumerate gives the index and the item
+        led.value(1 if i &lt; level else 0)
+
+level = 0
+last_red = last_green = 0
+show_level(level)
+
+try:
+    while True:
+        r, g = red.value(), green.value()
+        if r and g:
+            level = 0                         # both pressed: clear
+        elif r and not last_red:              # Day 3&#x27;s rising edge: once per press
+            level = min(level + 1, 5)         # min/max keep it between 0 and 5
+        elif g and not last_green:
+            level = max(level - 1, 0)
+        show_level(level)
+        last_red, last_green = r, g
+        time.sleep_ms(20)                     # debounce
+except KeyboardInterrupt:
+    show_level(0)
+    print(&quot;Stopped, all off&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 07_level_meter.py first</summary><pre># Extra – a tidier bar: one press, one step, and a function that draws any level
+# Red adds a segment, green takes one away, both together clear it (Ctrl+C to stop)
+from machine import Pin
+import time
+
+segments = [Pin(13, Pin.OUT), Pin(12, Pin.OUT), Pin(11, Pin.OUT),
+            Pin(10, Pin.OUT), Pin(9, Pin.OUT)]
+red = Pin(2, Pin.IN, Pin.PULL_DOWN)
+green = Pin(3, Pin.IN, Pin.PULL_DOWN)
+
+def show_level(level):
+    # Light the first `level` segments and turn the rest off
+    for i, led in enumerate(segments):   # enumerate gives the index and the item
+        led.value(1 if i &lt; level else 0)
+
+level = 0
+last_red = last_green = 0
+show_level(level)
+
+try:
+    while True:
+        r, g = red.value(), green.value()
+        if r and g:
+            level = 0                         # both pressed: clear
+        elif r and not last_red:              # Day 3&#x27;s rising edge: once per press
+            level = min(level + 1, 5)         # min/max keep it between 0 and 5
+        elif g and not last_green:
+            level = max(level - 1, 0)
+        show_level(level)
+        last_red, last_green = r, g
+        time.sleep_ms(20)                     # debounce
+except KeyboardInterrupt:
+    show_level(0)
+    print(&quot;Stopped, all off&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day04/07_level_meter.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Turn everything off</h2>
+
+<p>Outputs keep their last state when a program stops. This sets all five segments LOW.</p><div class="code" data-in="sim" data-name="a few lines of Python"><div class="code-bar"><span>a few lines of Python</span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="a few lines of Python">
+from machine import Pin
+s=[Pin(p, Pin.OUT) for p in (13, 12, 11, 10, 9)]
+[x.value(0) for x in s]
+print(&#x27;All off&#x27;)</textarea></div><div data-in="real"><div class="shell"><pre>.venv/bin/python -m mpremote exec &quot;from machine import Pin; s=[Pin(p, Pin.OUT) for p in (13, 12, 11, 10, 9)]; [x.value(0) for x in s]; print(&#x27;All off&#x27;)&quot;</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>If a segment doesn't light</h2>
+
+<p>1) None light: the bar graph is upside down (flat corner should be at the bottom), or the dot pin isn't on GND.  2) One doesn't light: its jumper is in the wrong lane, its leg isn't pushed in, or it lost its network resistor pin.  3) Segments light in the wrong order: two GP jumpers are swapped.  4) A segment is always faint or flickers: run the wiggle test and reseat that leg.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Day 4 recap</h2>
+
+<p>You learned that a bar graph is five LEDs in one package, that a network resistor shares one GND pin between five resistors, how to read a resistor code, and why each LED gets its own resistor. In code you used lists, for loops over a list, reversed(), indexes that start at 0, random.randint, nested if/else and pass. The extras added binary, functions, enumerate, min and max. LEAVE THE CIRCUIT IN PLACE: Day 5 builds on it.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Pico"><div id="pico"></div></aside>
+</div>
+<p class="credit"><a href="https://github.com/abuxton/pihut-advent/tree/main/let-it-glow/day04">This day's scripts, notes and terminal lesson</a> are on GitHub.</p>
+<p class="credit">The Pico on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running MicroPython 1.20. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/pihut-advent/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+<nav class="course"><a href="../day03/">Day 3: Incredible Inputs</a><a href="../../">All days</a><a href="../day05/">Day 5: Switch the DIP</a></nav>
+</main>
+<script type="application/json" id="circuit">{"parts": [{"type": "button", "id": "red", "x": 120, "y": 0, "gpio": 2, "colour": "red", "label": "Red"}, {"type": "button", "id": "green", "x": 120, "y": 90, "gpio": 3, "colour": "green", "label": "Green"}, {"type": "bar", "id": "bar", "x": 20, "y": 200, "gpios": [13, 12, 11, 10, 9]}], "wires": [[36, "red.V"], [4, "red.P"], [5, "green.P"], [36, "green.V"], [12, "bar.S5"], [14, "bar.S4"], [15, "bar.S3"], [16, "bar.S2"], [17, "bar.S1"], [18, "bar.GND"]]}</script>
+<script type="module" src="../../web/lesson.js"></script>
+</body>
+</html>

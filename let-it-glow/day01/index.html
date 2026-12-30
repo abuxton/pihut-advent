@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 · Let&#x27;s Get Started</title>
+<meta name="description" content="Meet the Pico, flash MicroPython in BOOTSEL mode, and run your first scripts using nothing but the bare board.">
+<link rel="stylesheet" href="../../web/style.css">
+<link rel="stylesheet" href="../../web/lesson.css">
+<link rel="stylesheet" href="../../web/player/built/player.css">
+</head>
+<!-- Built by web/build.py. Do not edit by hand. -->
+<body class="lesson" data-mode="sim">
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../">Let it Glow</a> · Day 1</div>
+  <h1>Let&#x27;s Get Started</h1>
+  <p class="lede">Meet the Pico, flash MicroPython in BOOTSEL mode, and run your first scripts using nothing but the bare board.</p>
+  <p class="facts"><strong>Box:</strong> Raspberry Pi Pico H, 2× half-size breadboard, micro-USB cable<br><strong>Guide:</strong> <a href="https://thepihut.com/blogs/raspberry-pi-tutorials/let-it-glow-advent-calendar-day-1-lets-get-started">The Pi Hut – Day 1</a></p>
+</header>
+
+<div class="modes" role="group" aria-label="What are you using?" hidden><button type="button" data-mode="sim">Simulator</button><button type="button" data-mode="real">My own Pico</button></div>
+<div class="note" data-in="real">The commands run from a copy of <a href="https://github.com/abuxton/pihut-advent">the repository</a>, on a Mac or Linux. The same lesson runs in a terminal there too: <code>./let-it-glow/day01/teach.sh</code></div>
+<noscript><div class="warn">The simulator and the Next button need JavaScript. Every step is below, for the simulator and for a real Pico.</div></noscript>
+<div class="desk">
+<div class="steps-pane">
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step" data-in="both">
+<h2>What's in box #1</h2>
+
+<p>A Raspberry Pi Pico H, two breadboards and a micro-USB cable. The Pico is a microcontroller: a tiny computer that runs ONE program, with no operating system. It has an RP2040 chip (2 cores, 133 MHz, 264 KB RAM, 2 MB flash) and 26 GPIO pins you can wire things to. The 'H' means the headers come pre-soldered.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Seat the Pico in the breadboard</h2>
+
+<p>Push the Pico into the first breadboard with the USB port at the end marked '1'. Press firmly until the black plastic sits flat on the breadboard. Then clip the second breadboard on, with the numbers running the same way.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Check you have Python 3</h2>
+
+<p>We'll use a small Python tool, mpremote, to talk to the Pico from the terminal.</p><div data-in="real"><div class="shell"><pre>python3 --version</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Create a virtual environment</h2>
+
+<p>A venv is a private Python install inside this project folder (.venv/), so the tools we add don't affect the rest of your system. --clear empties any existing .venv first. That matters because a venv writes its own absolute path into its scripts: move or rename the project folder and .venv/bin/pip breaks with 'bad interpreter'. The fix is always to recreate it. It's also why these lessons run '.venv/bin/python -m mpremote', which keeps working after a move.</p><div data-in="real"><div class="shell"><pre>python3 -m venv --clear .venv</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Install mpremote</h2>
+
+<p>mpremote is MicroPython's official command-line tool. It can run a file on the Pico, copy files to it, or give you a live Python prompt (the REPL).</p><div data-in="real"><div class="shell"><pre>.venv/bin/python -m pip install --upgrade mpremote &amp;&amp; .venv/bin/python -m mpremote version</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>What is firmware, and what is BOOTSEL?</h2>
+
+<p>A new Pico doesn't understand Python yet. We copy the MicroPython 'firmware' onto it once. If you hold down the BOOTSEL button while plugging it in, the Pico appears as a USB drive called RPI-RP2. Copy a .uf2 file onto that drive and the Pico installs it and restarts. You can't break it this way, because BOOTSEL mode is built into the chip's ROM.</p>
+</section>
+<section class="step" data-in="real">
+<h2>Enter BOOTSEL mode</h2>
+
+<p>Unplug the Pico. Hold down the white BOOTSEL button, plug in the USB cable, then let go of the button.</p>
+</section>
+<section class="step" data-in="real">
+<h2>See the Pico appear as a drive</h2>
+
+<p>INFO_UF2.TXT is a small text file in which the Pico's bootloader describes itself.</p><div data-in="real"><div class="shell"><pre>ls /Volumes/RPI-RP2 &amp;&amp; cat /Volumes/RPI-RP2/INFO_UF2.TXT</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Download the MicroPython firmware</h2>
+
+<p>This downloads the official build for the plain Pico (not the Pico W) from micropython.org and saves it in firmware/.</p><div data-in="real"><div class="shell"><pre>mkdir -p firmware &amp;&amp; curl -fL -o firmware/RPI_PICO-20260824-v1.29.0.uf2 https://micropython.org/resources/firmware/RPI_PICO-20260824-v1.29.0.uf2 &amp;&amp; ls -lh firmware/</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Check the file really is a UF2</h2>
+
+<p>Every UF2 file starts with the 4 bytes 'UF2\n'. If you see an HTML page instead, the download went wrong.</p><div data-in="real"><div class="shell"><pre>head -c 4 firmware/RPI_PICO-20260824-v1.29.0.uf2 | xxd</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Flash it!</h2>
+
+<p>Copying the file to the drive is the whole install. The drive vanishes as the Pico reboots into MicroPython. macOS may warn that the disk wasn't ejected properly; that's expected.</p><div data-in="real"><div class="shell"><pre>cp firmware/RPI_PICO-20260824-v1.29.0.uf2 /Volumes/RPI-RP2/</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Find the Pico's serial port</h2>
+
+<p>MicroPython now shows up as a USB serial device. mpremote finds it for you automatically.</p><div data-in="real"><div class="shell"><pre>sleep 3; ls /dev/cu.usbmodem*; .venv/bin/python -m mpremote connect list</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>How 'mpremote run' works</h2>
+
+<p>'mpremote run file.py' sends a file from your computer to the Pico's RAM and runs it there. It doesn't save the file on the Pico. Anything the code prints shows up in your terminal. For scripts that loop forever, press Ctrl+C to stop them. Read each .py file in let-it-glow/day01/ before you run it.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Hello, world</h2>
+
+<p>Your first MicroPython program: print() and some maths, running on the Pico.</p><div class="code" data-in="sim" data-name="01_hello.py"><div class="code-bar"><span><a href="01_hello.py">01_hello.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="01_hello.py">
+# Guide activity 1 – Hello World
+print(&quot;Hello, world!&quot;)
+print(&quot;1+2 =&quot;, 1 + 2, &quot;| 5-2 =&quot;, 5 - 2, &quot;| 10/5 =&quot;, 10 / 5, &quot;| 5*2 =&quot;, 5 * 2)
+</textarea></div><div data-in="real"><details><summary>Read 01_hello.py first</summary><pre># Guide activity 1 – Hello World
+print(&quot;Hello, world!&quot;)
+print(&quot;1+2 =&quot;, 1 + 2, &quot;| 5-2 =&quot;, 5 - 2, &quot;| 10/5 =&quot;, 10 / 5, &quot;| 5*2 =&quot;, 5 * 2)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day01/01_hello.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Turn on the onboard LED</h2>
+
+<p>Pin(25, Pin.OUT) makes GPIO 25, which is wired to the small green LED, an output pin. value(1) sets it HIGH, so the LED turns on.</p><div class="code" data-in="sim" data-name="02_onboard_led.py"><div class="code-bar"><span><a href="02_onboard_led.py">02_onboard_led.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="02_onboard_led.py">
+# Guide activity 3 – turn on the onboard LED (GPIO 25 on the Pico H)
+from machine import Pin
+
+onboardLED = Pin(25, Pin.OUT)
+onboardLED.value(1)
+print(&quot;Light on&quot;)
+</textarea></div><div data-in="real"><details><summary>Read 02_onboard_led.py first</summary><pre># Guide activity 3 – turn on the onboard LED (GPIO 25 on the Pico H)
+from machine import Pin
+
+onboardLED = Pin(25, Pin.OUT)
+onboardLED.value(1)
+print(&quot;Light on&quot;)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day01/02_onboard_led.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Learn about your board</h2>
+
+<p>The sys, os, gc and machine modules tell you about the chip, firmware, memory and storage.</p><div class="code" data-in="sim" data-name="04_board_info.py"><div class="code-bar"><span><a href="04_board_info.py">04_board_info.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="04_board_info.py">
+# Explore – what is this board?
+import sys, os, gc, machine, ubinascii
+
+print(&quot;Platform :&quot;, sys.platform)
+print(&quot;MicroPy  :&quot;, sys.version)
+print(&quot;Machine  :&quot;, os.uname().machine)
+print(&quot;CPU freq :&quot;, machine.freq() // 1_000_000, &quot;MHz&quot;)
+print(&quot;Unique ID:&quot;, ubinascii.hexlify(machine.unique_id()).decode())
+gc.collect()
+print(&quot;Free RAM :&quot;, gc.mem_free(), &quot;bytes&quot;)
+s = os.statvfs(&quot;/&quot;)
+print(&quot;Flash fs :&quot;, s[0] * s[3], &quot;of&quot;, s[0] * s[2], &quot;bytes free&quot;)
+print(&quot;Files    :&quot;, os.listdir(&quot;/&quot;))
+</textarea></div><div data-in="real"><details><summary>Read 04_board_info.py first</summary><pre># Explore – what is this board?
+import sys, os, gc, machine, ubinascii
+
+print(&quot;Platform :&quot;, sys.platform)
+print(&quot;MicroPy  :&quot;, sys.version)
+print(&quot;Machine  :&quot;, os.uname().machine)
+print(&quot;CPU freq :&quot;, machine.freq() // 1_000_000, &quot;MHz&quot;)
+print(&quot;Unique ID:&quot;, ubinascii.hexlify(machine.unique_id()).decode())
+gc.collect()
+print(&quot;Free RAM :&quot;, gc.mem_free(), &quot;bytes&quot;)
+s = os.statvfs(&quot;/&quot;)
+print(&quot;Flash fs :&quot;, s[0] * s[3], &quot;of&quot;, s[0] * s[2], &quot;bytes free&quot;)
+print(&quot;Files    :&quot;, os.listdir(&quot;/&quot;))
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day01/04_board_info.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Blink</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>A while True loop with toggle() and sleep() is the 'hello world' of hardware.</p><div class="code" data-in="sim" data-name="03_blink.py"><div class="code-bar"><span><a href="03_blink.py">03_blink.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="03_blink.py">
+# Extra – blink the onboard LED forever (Ctrl+C / Stop to end)
+from machine import Pin
+import time
+
+led = Pin(25, Pin.OUT)
+while True:
+    led.toggle()
+    time.sleep(0.5)
+</textarea></div><div data-in="real"><details><summary>Read 03_blink.py first</summary><pre># Extra – blink the onboard LED forever (Ctrl+C / Stop to end)
+from machine import Pin
+import time
+
+led = Pin(25, Pin.OUT)
+while True:
+    led.toggle()
+    time.sleep(0.5)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day01/03_blink.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Read the chip's own thermometer</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>The RP2040 has a temperature sensor on ADC channel 4. read_u16() returns 0 to 65535. We turn that into a voltage, then use the formula from the RP2040 datasheet to get °C. Put your finger on the chip and watch the number rise.</p><div class="code" data-in="sim" data-name="05_temperature.py"><div class="code-bar"><span><a href="05_temperature.py">05_temperature.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="05_temperature.py">
+# Explore – the RP2040&#x27;s built-in temperature sensor (ADC channel 4)
+# Rough reading of the chip itself, not the room – Day 9 brings a proper sensor.
+from machine import ADC
+import time
+
+sensor = ADC(4)
+CONVERSION = 3.3 / 65535
+
+while True:
+    voltage = sensor.read_u16() * CONVERSION
+    temp_c = 27 - (voltage - 0.706) / 0.001721
+    print(&quot;Chip temperature: {:.1f} °C&quot;.format(temp_c))
+    time.sleep(1)
+</textarea></div><div data-in="real"><details><summary>Read 05_temperature.py first</summary><pre># Explore – the RP2040&#x27;s built-in temperature sensor (ADC channel 4)
+# Rough reading of the chip itself, not the room – Day 9 brings a proper sensor.
+from machine import ADC
+import time
+
+sensor = ADC(4)
+CONVERSION = 3.3 / 65535
+
+while True:
+    voltage = sensor.read_u16() * CONVERSION
+    temp_c = 27 - (voltage - 0.706) / 0.001721
+    print(&quot;Chip temperature: {:.1f} °C&quot;.format(temp_c))
+    time.sleep(1)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day01/05_temperature.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Make the LED breathe with PWM</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>PWM switches the pin on and off very quickly. The fraction of time it is on (the duty cycle) sets how bright the LED looks.</p><div class="code" data-in="sim" data-name="06_breathe.py"><div class="code-bar"><span><a href="06_breathe.py">06_breathe.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="15" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="06_breathe.py">
+# Explore – PWM: make the onboard LED fade in and out (&quot;breathe&quot;)
+from machine import Pin, PWM
+import time
+
+led = PWM(Pin(25))
+led.freq(1000)
+
+while True:
+    for duty in range(0, 65536, 512):
+        led.duty_u16(duty)
+        time.sleep_ms(5)
+    for duty in range(65535, -1, -512):
+        led.duty_u16(duty)
+        time.sleep_ms(5)
+</textarea></div><div data-in="real"><details><summary>Read 06_breathe.py first</summary><pre># Explore – PWM: make the onboard LED fade in and out (&quot;breathe&quot;)
+from machine import Pin, PWM
+import time
+
+led = PWM(Pin(25))
+led.freq(1000)
+
+while True:
+    for duty in range(0, 65536, 512):
+        led.duty_u16(duty)
+        time.sleep_ms(5)
+    for duty in range(65535, -1, -512):
+        led.duty_u16(duty)
+        time.sleep_ms(5)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day01/06_breathe.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="both">
+<h2>Use BOOTSEL as a button</h2>
+<p class="hints"><span data-in="sim">Runs until you press Stop</span><span data-in="real">Runs until you press Ctrl+C</span></p>
+<p>Once MicroPython is running, rp2.bootsel_button() reads the BOOTSEL button, so you get a free input.</p><div class="code" data-in="sim" data-name="07_bootsel_button.py"><div class="code-bar"><span><a href="07_bootsel_button.py">07_bootsel_button.py</a></span><button type="button" class="undo" hidden>Undo changes</button><button type="button" class="run">Run</button></div><textarea rows="17" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="07_bootsel_button.py">
+# Explore – the BOOTSEL button doubles as a user input once MicroPython is running
+import rp2, time
+from machine import Pin
+
+led = Pin(25, Pin.OUT)
+print(&quot;Press the BOOTSEL button (Ctrl+C to stop)&quot;)
+presses = 0
+was_down = False
+while True:
+    down = rp2.bootsel_button() == 1
+    led.value(down)
+    if down and not was_down:
+        presses += 1
+        print(&quot;Pressed!&quot;, presses)
+    was_down = down
+    time.sleep_ms(20)
+</textarea></div><div data-in="real"><details><summary>Read 07_bootsel_button.py first</summary><pre># Explore – the BOOTSEL button doubles as a user input once MicroPython is running
+import rp2, time
+from machine import Pin
+
+led = Pin(25, Pin.OUT)
+print(&quot;Press the BOOTSEL button (Ctrl+C to stop)&quot;)
+presses = 0
+was_down = False
+while True:
+    down = rp2.bootsel_button() == 1
+    led.value(down)
+    if down and not was_down:
+        presses += 1
+        print(&quot;Pressed!&quot;, presses)
+    was_down = down
+    time.sleep_ms(20)
+</pre></details><div class="shell"><pre>.venv/bin/python -m mpremote run let-it-glow/day01/07_bootsel_button.py</pre><button type="button" class="copy">Copy</button></div></div>
+</section>
+<section class="step" data-in="real">
+<h2>Try the REPL yourself</h2>
+
+<p>In another terminal run:  .venv/bin/mpremote<br>
+You now have a live Python prompt on the Pico. Try:</p>
+<pre>from machine import Pin
+led = Pin(25, Pin.OUT)
+led.toggle()</pre>
+<p>Press Ctrl+X to leave.</p>
+</section>
+<section class="step" data-in="sim">
+<h2>Try the REPL yourself</h2>
+
+<p>The Pico here has a live Python prompt too: the box marked &gt;&gt;&gt; under it. Stop any script that's running, then type these one at a time, with Enter after each:</p>
+<pre>from machine import Pin
+led = Pin(25, Pin.OUT)
+led.toggle()</pre>
+<p>The green LED on the board changes each time you toggle it.</p>
+</section>
+<section class="step" data-in="both">
+<h2>Day 1 recap</h2>
+
+<p>You installed MicroPython firmware, learned what the BOOTSEL and REPL are, ran scripts with mpremote, and used an output pin, PWM, the ADC and an input. Tomorrow: real LEDs on the breadboard.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+</div>
+<aside class="bench" data-in="sim" aria-label="The simulated Pico"><div id="pico"></div></aside>
+</div>
+<p class="credit"><a href="https://github.com/abuxton/pihut-advent/tree/main/let-it-glow/day01">This day's scripts, notes and terminal lesson</a> are on GitHub.</p>
+<p class="credit">The Pico on this page is simulated by <a href="https://github.com/davidmonterocrespo24/velxio">Velxio</a>'s open-source simulator, running MicroPython 1.20. The player is free software under the AGPL 3.0: <a href="https://github.com/abuxton/pihut-advent/tree/main/web/player">get its source and licences</a>. It has no warranty.</p>
+<nav class="course"><span></span><a href="../../">All days</a><a href="../day02/">Day 2: Lighting LEDs</a></nav>
+</main>
+<script type="application/json" id="circuit">{"parts": [{"type": "chip", "id": "chip"}]}</script>
+<script type="module" src="../../web/lesson.js"></script>
+</body>
+</html>

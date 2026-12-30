@@ -7,6 +7,10 @@ PiHutAdvent on pico, for my fun and profit. The Pi Hut has made more than one 12
 | [Let it Glow](https://thepihut.com/pages/maker-advent-2023-guides) | 2023 | [`let-it-glow/`](let-it-glow/README.md) | All 12 days done, plus bonuses |
 | [12 Projects of Codemas](https://thepihut.com/pages/maker-advent-2022-guides) | 2022 | [`codemas/`](codemas/README.md) | Next December |
 
+## In your browser
+
+[`index.html`](index.html) links to a page for each Let it Glow day: the lesson, step by step, with a simulated Pico that runs its scripts. [`web/`](web/README.md) says how they're made, and [`web/player/`](web/player/README.md) how to use the simulator on another page.
+
 ## What's shared
 
 These stay at the root so every calendar can use them:
